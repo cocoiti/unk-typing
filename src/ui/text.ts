@@ -53,8 +53,10 @@ export const TEXT = {
     records: 'きろく',
     switchPlayer: 'あそぶ ひとを かえる',
   },
-  placeholder: {
-    message: 'じゅんびちゅう',
+  game: {
+    title: 'ことばの ゲーム',
+    prompt: 'うつ ことば',
+    guide: 'ローマじの うちかた',
   },
   lessons: {
     title: 'きほんの れんしゅう',
@@ -100,6 +102,8 @@ export const TEXT = {
     typed: 'うった キー',
     misses: 'ミス',
     accuracy: 'せいかくさ',
+    score: 'とくてん',
+    speed: 'はやさ',
     cannotSave: 'この たんまつでは きろくを のこせないよ',
     retry: 'もういちど',
     next: 'つぎへ',

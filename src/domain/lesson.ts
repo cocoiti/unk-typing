@@ -1,10 +1,8 @@
 // きほんの練習のレッスンの進み方（docs/spec/lessons.md「レッスンの始まり」「お題のキーを打つ」「出題」「レッスンの終わり」）。
 // 状態を受け取り、新しい状態を返す純粋な関数だけでできている。キーの読み取りは key.ts の classifyKey が行う。
 import type { KeyAction } from './key';
+import { pick, type Random, shuffle } from './random';
 import { accuracyOf } from './score';
-
-/** 0 以上 1 未満の数を返す乱数（Math.random と同じ形）。 */
-export type Random = () => number;
 
 /** 出題のもとになるレッスンの決まり。 */
 export interface LessonPlan {
@@ -12,22 +10,6 @@ export interface LessonPlan {
   readonly keys: readonly string[];
   /** 1 回のレッスンで打つキーの数。 */
   readonly length: number;
-}
-
-/** 0 以上 size 未満の整数。乱数が範囲の外（1 以上・負・NaN）でも範囲に収める。 */
-function pick(random: Random, size: number): number {
-  const r = random();
-  const index = Number.isFinite(r) ? Math.floor(r * size) : 0;
-  return Math.min(Math.max(index, 0), size - 1);
-}
-
-function shuffle<T>(items: readonly T[], random: Random): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = pick(random, i + 1);
-    [result[i], result[j]] = [result[j] as T, result[i] as T];
-  }
-  return result;
 }
 
 /** 対象キーごとの出る回数。どれも 1 回以上で、差は 1 回まで。多く出るキーは乱数で選ぶ。 */

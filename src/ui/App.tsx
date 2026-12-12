@@ -4,7 +4,11 @@ import type { KeyValueStore } from '../storage/kv';
 import { changePlayers, deletePlayer, loadPlayers, openPlayers } from '../storage/players';
 import { deletePlayerRecords, loadPlayerRecords, saveStageResult } from '../storage/records';
 import { lessonOf, type LessonNumber, nextLessonNumber } from '../data/lessons';
+import { gameStageOf, type GameStageNumber, nextGameStageNumber } from '../data/stages';
+import type { GameResultSummary } from '../domain/game';
 import type { LessonResultSummary } from '../domain/lesson';
+import { GameListScreen } from './GameListScreen';
+import { GameScreen } from './GameScreen';
 import { HomeScreen } from './HomeScreen';
 import { LessonListScreen } from './LessonListScreen';
 import { LessonScreen } from './LessonScreen';
@@ -71,6 +75,17 @@ export function App({ store }: { readonly store: KeyValueStore }) {
     show({ name: 'lessonResult', playerId, lesson, summary, outcome, saved: store.isPersistent() });
   }
 
+  /** 最後まで打ったゲームの結果を、今の遊ぶ人の記録として保存し、結果の画面を出す。 */
+  function finishGame(playerId: number, stage: GameStageNumber, summary: GameResultSummary) {
+    const outcome = saveStageResult(store, playerId, gameStageOf(stage).stageId, {
+      score: summary.score,
+      accuracy: summary.accuracy,
+      speed: summary.speed,
+      playedAt: new Date().toISOString(),
+    });
+    show({ name: 'gameResult', playerId, stage, summary, outcome, saved: store.isPersistent() });
+  }
+
   function render() {
     // 画面が指す遊ぶ人がいないときは、最初の画面にもどす。
     const target = 'playerId' in screen ? players.players.find((p) => p.id === screen.playerId) : undefined;
@@ -121,20 +136,6 @@ export function App({ store }: { readonly store: KeyValueStore }) {
               show({ name: 'select' });
             }}
           />
-        ) : null;
-      case 'placeholder':
-        return target ? (
-          <section class="screen placeholder">
-            <p>{TEXT.placeholder.message}</p>
-            <button
-              type="button"
-              onClick={() => {
-                show({ name: 'home', playerId: target.id });
-              }}
-            >
-              {TEXT.backHome}
-            </button>
-          </section>
         ) : null;
       case 'lessons':
         return target ? (
@@ -203,6 +204,77 @@ export function App({ store }: { readonly store: KeyValueStore }) {
           </ResultScreen>
         );
       }
+      case 'games':
+        return target ? (
+          <GameListScreen
+            records={loadPlayerRecords(store, target.id)}
+            onStart={(stage) => {
+              show({ name: 'game', playerId: target.id, stage });
+            }}
+            onHome={() => {
+              show({ name: 'home', playerId: target.id });
+            }}
+          />
+        ) : null;
+      case 'game':
+        return target ? (
+          <GameScreen
+            stage={gameStageOf(current.stage)}
+            onQuit={() => {
+              show({ name: 'games', playerId: target.id });
+            }}
+            onFinish={(summary) => {
+              finishGame(target.id, current.stage, summary);
+            }}
+          />
+        ) : null;
+      case 'gameResult': {
+        if (!target) return null;
+        const { stage, summary, outcome, saved } = current;
+        const next = nextGameStageNumber(stage);
+        const startGameScreen = (number: GameStageNumber) => {
+          show({ name: 'game', playerId: target.id, stage: number });
+        };
+        const actions = [
+          {
+            label: TEXT.result.retry,
+            onSelect: () => {
+              startGameScreen(stage);
+            },
+          },
+          ...(next === null
+            ? []
+            : [
+                {
+                  label: TEXT.result.next,
+                  onSelect: () => {
+                    startGameScreen(next);
+                  },
+                },
+              ]),
+          {
+            label: TEXT.result.toList,
+            onSelect: () => {
+              show({ name: 'games', playerId: target.id });
+            },
+          },
+        ];
+        return (
+          <ResultScreen
+            heading={`${String(stage)}. ${gameStageOf(stage).name} ${TEXT.result.title}`}
+            items={[
+              { label: TEXT.result.score, value: String(summary.score) },
+              { label: TEXT.result.accuracy, value: `${String(summary.accuracy)}%` },
+              { label: TEXT.result.speed, value: String(summary.speed) },
+              { label: TEXT.result.misses, value: String(summary.misses) },
+            ]}
+            saved={saved}
+            actions={actions}
+          >
+            <ResultRecord outcome={outcome} />
+          </ResultScreen>
+        );
+      }
       case 'records':
         return target ? (
           <RecordsScreen
@@ -223,7 +295,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
           <HomeScreen
             player={target}
             onOpen={(to) => {
-              show(to === 'games' ? { name: 'placeholder', playerId: target.id, from: to } : { name: to, playerId: target.id });
+              show({ name: to, playerId: target.id });
             }}
             onSwitchPlayer={() => {
               show({ name: 'select' });
