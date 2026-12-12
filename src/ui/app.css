@@ -174,3 +174,184 @@ input:focus-visible,
   font-weight: bold;
   color: var(--danger);
 }
+
+.lesson-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lesson-choice {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.lesson-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cleared {
+  font-weight: bold;
+  padding: 4px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.cleared::before {
+  content: "★ ";
+}
+
+.lesson:focus {
+  outline: none;
+}
+
+.lesson-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lesson-header h2 {
+  margin: 0;
+}
+
+.press-space {
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.lesson-status {
+  display: flex;
+  gap: 24px;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.lesson-status p {
+  margin: 0;
+}
+
+.prompt-key {
+  margin: 0;
+  font-size: 4rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.keyboard,
+.hands {
+  width: 100%;
+  height: auto;
+}
+
+.keyboard .key rect {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.keyboard .key text {
+  font-size: 16px;
+  font-weight: bold;
+  fill: var(--ink);
+}
+
+.keyboard .key.home rect {
+  fill: #ffe9a8;
+  stroke-width: 3;
+}
+
+.keyboard .key.target rect {
+  fill: var(--accent);
+  stroke: var(--focus);
+  stroke-width: 5;
+}
+
+.keyboard .key.wrong rect {
+  fill: #ffd6d6;
+  stroke: var(--danger);
+  stroke-width: 4;
+  stroke-dasharray: 6 3;
+}
+
+.keyboard .key .cross {
+  stroke: var(--danger);
+  stroke-width: 3;
+  fill: none;
+}
+
+.hands .palm,
+.hands .thumb,
+.hands .finger rect {
+  fill: #ffe0c2;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.hands .finger.active rect {
+  fill: var(--accent);
+  stroke: var(--focus);
+  stroke-width: 4;
+}
+
+.hands .tip-mark {
+  fill: var(--focus);
+}
+
+.hands .finger text {
+  font-size: 14px;
+  font-weight: bold;
+  fill: var(--ink);
+}
+
+.result-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+}
+
+.result-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.result-item dt {
+  font-weight: bold;
+}
+
+.result-item dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.notice {
+  font-weight: bold;
+}
