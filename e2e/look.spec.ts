@@ -195,7 +195,7 @@ test.describe('案内役（練習・ゲーム）', () => {
     await expectNoOverlap(page, ['[data-testid="prompt-key"]', '[data-key]', '[data-finger]']);
   });
 
-  test('LOOK-3: ゲームを打っているあいだ、案内役とせりふが打つことば・ガイド・キーボード・手の絵に重ならない', async ({ page }) => {
+  test('LOOK-3: ゲームを打っているあいだ、案内役とせりふが打つことば・ガイドに重ならない（ゲームにキーボード・手の絵はない）', async ({ page }) => {
     await toHome(page);
     await typingGame(page, 7);
     await expect(guideChar(page)).toBeVisible();
@@ -226,7 +226,7 @@ test.describe('結果の画面のせりふ', () => {
     expect(bad.length).toBeGreaterThan(0);
     expect(good).not.toBe(bad);
     expect(bad).not.toMatch(/へた|ヘタ|だめ|ダメ|下手|駄目|ざんねん|ひどい|わるい|まぬけ/);
-    expect(bad).toMatch(/もういちど|もう いちど|もっかい|もう いっかい|もういっかい|もう 1 かい|もう 1かい|また|つぎ|もう いっぽ|やろう|あそぼう|いこう|ちょうせん|やってみよう|いっしょに/);
+    expect(bad).toMatch(/もういちど|もういっかい/);
   });
 
   test('LOOK-22: 結果の画面を 3 回開くと、案内役のせりふが 2 種類以上出る', async ({ page }) => {
@@ -437,7 +437,6 @@ test.describe('絵とタイトル', () => {
     });
     await page.getByRole('button', { name: /^\S+ たろう$/ }).click();
     await expect(page.getByRole('button', { name: 'あそぶ ひとを かえる' })).toBeVisible();
-    await page.getByRole('button', { name: 'たろう を けす' }).count();
     // レッスン: 一覧・じゅんび・打つ・結果
     await visit(() => openLessonList(page));
     await lessonRows(page).nth(0).getByRole('button').click();

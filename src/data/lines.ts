@@ -1,6 +1,6 @@
 // 案内役のせりふ（docs/spec/presentation.md「案内役のキャラクター」）。
 // 友だちの言い方で短く、ひらがな・カタカナ・数字だけで書く。場面ごとに 4 つ以上の候補を置く。
-import type { GuideFace } from './guide';
+import { GUIDE_NAME, type GuideFace } from './guide';
 import { pick, type Random } from '../domain/random';
 
 /** せりふを出す場面。first は最初の画面、start は練習・ゲームの始まり、good・bad は結果の画面。 */
@@ -10,7 +10,7 @@ export const LINE_SCENES: readonly LineScene[] = ['first', 'start', 'good', 'bad
 
 export const LINES: Readonly<Record<LineScene, readonly string[]>> = {
   first: [
-    'やあ！ ぼく ぽてぴ。いっしょに あそぼう！',
+    `やあ！ ぼく ${GUIDE_NAME}。いっしょに あそぼう！`,
     'まってたよ！ きょうは だれが あそぶ？',
     'ゆびの たいそう、はじめちゃおう！',
     'キーボードで あそぼうよ！ ぼく わくわく！',

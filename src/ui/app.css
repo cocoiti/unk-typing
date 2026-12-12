@@ -593,7 +593,7 @@ input:focus-visible,
   background: var(--color-paper);
 }
 
-/* メダルの SVG。色だけでなく名前の字を入れる。 */
+/* メダルの SVG。名前の字は SVG の外の .medal-name に出す。 */
 .medal-image .medal-ribbon {
   fill: var(--color-danger);
   stroke: var(--color-ink);
