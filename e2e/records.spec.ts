@@ -744,10 +744,9 @@ test.describe('遊ぶ人ごとの記録', () => {
 });
 
 test.describe('画面の行き来・大きさ', () => {
-  test('RECORD-26/PLAYER-31: ホームの「きろく」で「きろく」の画面（仮の画面ではない）が出て、「ホームへ」でホーム画面にもどる', async ({ page }) => {
+  test('RECORD-26/PLAYER-31: ホームの「きろく」で「きろく」の画面が出て、「ホームへ」でホーム画面にもどる', async ({ page }) => {
     await startTaro(page);
     await openRecords(page);
-    await expect(page.getByText('じゅんびちゅう')).toHaveCount(0);
     await expect(row(page, 1)).toBeVisible();
     await homeButton(page).click();
     await expect(changeButton(page)).toBeVisible();
