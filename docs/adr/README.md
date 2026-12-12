@@ -76,7 +76,7 @@ python3 ~/dotfiles/scripts/adr-index.py
 | cross | 2 | [index/cross.md](index/cross.md) |
 | game | 1 | [index/game.md](index/game.md) |
 | platform | 2 | [index/platform.md](index/platform.md) |
-| presentation | 1 | [index/presentation.md](index/presentation.md) |
+| presentation | 2 | [index/presentation.md](index/presentation.md) |
 | records | 1 | [index/records.md](index/records.md) |
 | romaji-input | 2 | [index/romaji-input.md](index/romaji-input.md) |
 | （置き換え済み・廃止・取り下げ） | 1 | [index/inactive.md](index/inactive.md) |

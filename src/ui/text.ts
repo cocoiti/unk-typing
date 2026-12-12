@@ -25,6 +25,11 @@ export const TEXT = {
     correct: 'あってる',
     miss: 'おしい',
   } satisfies Record<PressResult, string>,
+  // 音のスイッチ（presentation.md「音」）。今の状態をそのまま読める字にする。
+  sound: {
+    on: 'おと あり',
+    off: 'おと なし',
+  },
   form: {
     createTitle: 'あそぶ ひとを つくろう',
     editTitle: 'ニックネームと めじるしを かえる',

@@ -20,6 +20,37 @@ h2 {
   margin: 0 auto;
 }
 
+/* 見出しと音のスイッチの行。スイッチはどの画面でも見えるところに置く。 */
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sound-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sound-icon {
+  flex: none;
+}
+
+.sound-speaker {
+  fill: var(--color-ink);
+}
+
+.sound-waves,
+.sound-mute {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
 .screen {
   display: flex;
   flex-direction: column;
@@ -458,7 +489,7 @@ input:focus-visible,
   padding-bottom: 16px;
 }
 
-.app:has(> .records) > h1 {
+.app:has(> .records) > .app-bar h1 {
   margin: 0 0 8px;
   font-size: 1.5rem;
 }

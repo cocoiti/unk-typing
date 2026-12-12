@@ -1,4 +1,4 @@
-// 音のスイッチの保存（docs/spec/records.md）。スイッチの画面は効果音の Issue。読めない・保存できないときは on。
+// 音のスイッチの保存（docs/spec/records.md）。スイッチの画面は src/ui/SoundSwitch.tsx。読めない・保存できないときは on。
 import type { KeyValueStore } from './kv';
 
 export const SOUND_KEY = 'unk-typing:v1:sound';

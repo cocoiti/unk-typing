@@ -3,6 +3,7 @@ import { createPlayer, type PlayerChange, type PlayerError, type PlayersState, s
 import type { KeyValueStore } from '../storage/kv';
 import { changePlayers, deletePlayer, loadPlayers, openPlayers } from '../storage/players';
 import { deletePlayerRecords, loadPlayerRecords, saveStageResult } from '../storage/records';
+import { loadSound, saveSound, type SoundSetting } from '../storage/sound';
 import { lessonOf, type LessonNumber, nextLessonNumber } from '../data/lessons';
 import { gameStageOf, type GameStageNumber, nextGameStageNumber } from '../data/stages';
 import type { GameResultSummary } from '../domain/game';
@@ -21,6 +22,8 @@ import { RemoveConfirm } from './RemoveConfirm';
 import { ResultRecord } from './ResultRecord';
 import type { Screen } from './screen';
 import { SelectScreen } from './SelectScreen';
+import { playSound, setSoundEnabled } from './sound';
+import { SoundSwitch } from './SoundSwitch';
 import { TEXT } from './text';
 
 interface View {
@@ -39,6 +42,24 @@ export function App({ store }: { readonly store: KeyValueStore }) {
     return { players, screen: startScreen(players) };
   });
   const { players, screen } = view;
+  const [sound, setSound] = useState<SoundSetting>(() => {
+    const initial = loadSound(store);
+    setSoundEnabled(initial === 'on');
+    return initial;
+  });
+
+  function toggleSound() {
+    const next: SoundSetting = sound === 'on' ? 'off' : 'on';
+    saveSound(store, next);
+    setSoundEnabled(next === 'on');
+    setSound(next);
+  }
+
+  /** ステージや練習を終えたときの効果音。新しいメダルがついた・上がったときは、ごほうびの音も鳴らす。 */
+  function playFinishSounds(outcome: { readonly medalUp: boolean }) {
+    playSound('finish');
+    if (outcome.medalUp) playSound('reward');
+  }
 
   /** 保存した変更を画面に出す。保存できなかったときは保存の中身を読み直し、理由を返す。 */
   function apply(change: PlayerChange, next: (state: PlayersState, playerId: number) => Screen): PlayerError | null {
@@ -74,6 +95,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
       accuracy: summary.accuracy,
       playedAt: new Date().toISOString(),
     });
+    playFinishSounds(outcome);
     show({ name: 'lessonResult', playerId, lesson, summary, outcome, saved: store.isPersistent() });
   }
 
@@ -85,6 +107,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
       speed: summary.speed,
       playedAt: new Date().toISOString(),
     });
+    playFinishSounds(outcome);
     show({ name: 'gameResult', playerId, stage, summary, outcome, saved: store.isPersistent() });
   }
 
@@ -317,7 +340,10 @@ export function App({ store }: { readonly store: KeyValueStore }) {
 
   return (
     <main class="app">
-      <h1>{TEXT.appName}</h1>
+      <div class="app-bar">
+        <h1>{TEXT.appName}</h1>
+        <SoundSwitch on={sound === 'on'} onToggle={toggleSound} ignoreSpace={screen.name === 'lesson' || screen.name === 'game'} />
+      </div>
       {render()}
     </main>
   );
