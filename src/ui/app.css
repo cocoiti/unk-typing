@@ -1,8 +1,176 @@
+:root {
+  --ink: #2b2b2b;
+  --paper: #fffaf0;
+  --accent: #f4c430;
+  --danger: #c62828;
+  --focus: #1565c0;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
 }
 
 .app {
   padding: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+button {
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: bold;
+  padding: 10px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+}
+
+button.danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+button.small {
+  font-size: 1rem;
+  padding: 6px 12px;
+}
+
+button:focus-visible,
+input:focus-visible,
+.player-choice:focus {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.guide {
+  font-size: 1.1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: bold;
+}
+
+.field input {
+  font: inherit;
+  font-size: 1.5rem;
+  padding: 8px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  max-width: 16em;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-weight: bold;
+}
+
+.error::before {
+  content: "！ ";
+}
+
+.mark-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.mark-choices legend {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.mark-choice {
+  position: relative;
+  display: inline-flex;
+  padding: 6px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.mark-choice input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mark-choice:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--accent);
+}
+
+.mark-choice:has(input:focus-visible) {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.player-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-choice {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.nickname {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.current-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.warning {
+  font-weight: bold;
+  color: var(--danger);
 }
