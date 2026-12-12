@@ -23,7 +23,7 @@ export function LessonListScreen({ records, onStart, onHome }: Props) {
   return (
     <section class="screen lessons">
       <h2>{TEXT.lessons.title}</h2>
-      <ol class="lesson-list">
+      <ol class="lesson-list" style={{ '--rows': String(Math.ceil(LESSONS.length / 2)) }}>
         {LESSONS.map((lesson, index) => {
           const medal = records[lesson.stageId]?.medal;
           return (

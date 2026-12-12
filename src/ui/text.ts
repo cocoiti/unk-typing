@@ -30,6 +30,10 @@ export const TEXT = {
     on: 'おと あり',
     off: 'おと なし',
   },
+  // タッチだけで操作する端末の、最初の画面の案内（platform.md「対応する端末と入力」）。
+  platform: {
+    connectKeyboard: 'キーボードを つないで あそんでね',
+  },
   form: {
     createTitle: 'あそぶ ひとを つくろう',
     editTitle: 'ニックネームと めじるしを かえる',

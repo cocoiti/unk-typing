@@ -15,21 +15,26 @@ h2 {
 }
 
 .app {
-  padding: 24px;
-  max-width: 720px;
+  /* PLAT-14: 横 1024 × 縦 600 で、どの画面も縦にスクロールせずに収まるよう、上下の余白は小さくする。 */
+  position: relative;
+  box-sizing: border-box;
+  padding: 8px 24px 16px;
+  max-width: 960px;
   margin: 0 auto;
 }
 
-/* 見出しと音のスイッチの行。スイッチはどの画面でも見えるところに置く。 */
-.app-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+/* 見出し。右に音のスイッチが入るよう、行の高さはスイッチに合わせる。 */
+.app-title {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  line-height: 42px;
 }
 
+/* 音のスイッチ。DOM ではページの最後（Tab の順は最後）に置き、見た目は見出しの行の右に出す。 */
 .sound-switch {
+  position: absolute;
+  top: 8px;
+  right: 24px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -54,7 +59,11 @@ h2 {
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+.screen > h2 {
+  margin: 0;
 }
 
 button {
@@ -97,7 +106,51 @@ input:focus-visible,
 }
 
 .guide {
+  margin: 0;
   font-size: 1.1rem;
+}
+
+/* 最初の画面（つくる・えらぶ）。広い画面では、案内役と案内を左に、操作を右に置く。 */
+.first-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .first-screen {
+    display: grid;
+    grid-template-columns: 15em minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .first-side .guide-character {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 719px) {
+  .first-side {
+    margin-bottom: 12px;
+  }
+}
+
+/* タッチだけの端末への案内（PLAT-11）。出すだけで、操作は止めない。 */
+.keyboard-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 3px dashed var(--color-ink);
+  border-radius: 12px;
+  background: var(--color-surface);
+  font-weight: bold;
+}
+
+.player-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .field {
@@ -132,7 +185,7 @@ input:focus-visible,
   gap: 12px;
   border: none;
   padding: 0;
-  margin: 16px 0;
+  margin: 0;
 }
 
 .mark-choices legend {
@@ -180,7 +233,7 @@ input:focus-visible,
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .player-row {
@@ -194,6 +247,7 @@ input:focus-visible,
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 4px 12px;
   text-align: left;
 }
 
@@ -217,23 +271,45 @@ input:focus-visible,
   list-style: none;
   padding: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 16px;
+}
+
+/* PLAT-14: レッスン（9 こ）とステージ（7 こ）が縦 600 に収まるよう、広い画面では 2 列にならべる。
+   番号は左の列を上から下へ、つづきを右の列にならべる（矢印キーの上下と、番号の順が合う）。 */
+@media (min-width: 720px) {
+  .lesson-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* --rows は左の列の行の数（項目の数の半分を切り上げ）。一覧の部品が入れる。 */
+    grid-template-rows: repeat(var(--rows, 5), auto);
+    grid-auto-flow: column;
+  }
 }
 
 .lesson-row {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .lesson-choice {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 6px 12px;
+  font-size: 1.1rem;
+  line-height: 1.25;
   text-align: left;
+}
+
+.lesson-row > .cleared,
+.lesson-row > .medal,
+.lesson-row > .stage-best {
+  flex: none;
 }
 
 .lesson-number {
@@ -275,6 +351,7 @@ input:focus-visible,
 }
 
 .press-space {
+  margin: 0;
   font-size: 1.5rem;
   font-weight: bold;
   text-align: center;
@@ -294,6 +371,7 @@ input:focus-visible,
 .prompt-key {
   margin: 0;
   font-size: 4rem;
+  line-height: 1.1;
   font-weight: bold;
   text-align: center;
 }
@@ -301,6 +379,7 @@ input:focus-visible,
 .prompt-word {
   margin: 0;
   font-size: 3.5rem;
+  line-height: 1.2;
   font-weight: bold;
   text-align: center;
   overflow-wrap: anywhere;
@@ -334,6 +413,66 @@ input:focus-visible,
 .hands {
   width: 100%;
   height: auto;
+}
+
+/* 練習・ゲームの上の段。案内役を左に、打つ文字・ガイドを右に、重ねずにならべる（LOOK-3）。 */
+.play-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.play-top > .guide-character {
+  flex: 0 1 auto;
+  max-width: 40%;
+}
+
+.play-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 719px) {
+  .play-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .play-top > .guide-character {
+    max-width: none;
+  }
+}
+
+/* キーボードの絵と手の絵。広い画面では横にならべ、同じ高さにする（幅を絵の縦横の比でわける）。PLAT-14 */
+.lesson-pictures {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.lesson-pictures .keyboard {
+  flex: 2158 1 0;
+  min-width: 0;
+}
+
+.lesson-pictures .hands {
+  flex: 1882 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 719px) {
+  .lesson-pictures {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lesson-pictures .keyboard,
+  .lesson-pictures .hands {
+    flex: none;
+  }
 }
 
 .keyboard .key rect {
@@ -394,6 +533,29 @@ input:focus-visible,
   font-size: 14px;
   font-weight: bold;
   fill: var(--color-ink);
+}
+
+/* 結果の画面の上の段。案内役と今回の数字を横にならべる（PLAT-14）。 */
+.result-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.result-top > .guide-character {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.result-top > .result-items {
+  flex: none;
+}
+
+@media (max-width: 719px) {
+  .result-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .result-items {
@@ -480,18 +642,9 @@ input:focus-visible,
 
 /* PLAT-14: 「きろく」の画面は画面の高さに収め、行のならびだけをその中で縦にスクロールする。 */
 .app:has(> .records) {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  max-width: 960px;
-  padding-top: 8px;
-  padding-bottom: 16px;
-}
-
-.app:has(> .records) > .app-bar h1 {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
 }
 
 .screen.records {

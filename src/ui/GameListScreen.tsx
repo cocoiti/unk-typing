@@ -24,7 +24,7 @@ export function GameListScreen({ records, onStart, onHome }: Props) {
   return (
     <section class="screen stages">
       <h2>{TEXT.game.title}</h2>
-      <ol class="lesson-list">
+      <ol class="lesson-list" style={{ '--rows': String(Math.ceil(GAME_STAGES.length / 2)) }}>
         {GAME_STAGES.map((stage, index) => {
           const record = records[stage.stageId];
           return (

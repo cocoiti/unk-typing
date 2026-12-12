@@ -3,23 +3,20 @@
 // 案内役の名前は src/data/guide.ts の定数から読む。ことばの決まり（LOOK-21・23 など）は単体テストが確かめる。
 import { expect, test, type Page } from '@playwright/test';
 import { GUIDE_NAME } from '../src/data/guide';
-import { playLesson, promptKey, keyToPress, typePrompt, typeWrong } from './helpers';
+import {
+  ALL_SCREENS,
+  lessonRows,
+  openLessonList,
+  playLesson,
+  seedPlayers as seed,
+  stageRows,
+  typePrompt,
+  typeWrong,
+  type ScreenName,
+  visitAllScreens,
+} from './helpers';
 
-const PLAYERS_KEY = 'unk-typing:v1:players';
 const taro = { id: 1, nickname: 'たろう', mark: 'fish' };
-const BASE = new Date('2030-01-01T00:00:00.000Z');
-
-async function seed(page: Page, players: { id: number; nickname: string; mark: string }[]) {
-  await page.goto('./');
-  await page.evaluate(
-    ([pk, value]) => {
-      localStorage.clear();
-      if (value !== '') localStorage.setItem(pk, value);
-    },
-    [PLAYERS_KEY, players.length === 0 ? '' : JSON.stringify({ players, lastSelectedId: players[0]?.id ?? null, nextId: players.length + 1 })] as const,
-  );
-  await page.reload();
-}
 
 /** 遊ぶ人「たろう」を選んでホームを開く。 */
 async function toHome(page: Page) {
@@ -30,13 +27,6 @@ async function toHome(page: Page) {
 
 const guideChar = (page: Page) => page.getByTestId('guide-character');
 const guideLine = (page: Page) => page.getByTestId('guide-line');
-const lessonRows = (page: Page) => page.getByRole('list').getByRole('listitem');
-const stageRows = (page: Page) => page.locator('section.stages li');
-
-async function openLessonList(page: Page) {
-  await page.getByRole('button', { name: 'きほんの れんしゅう', exact: true }).click();
-  await expect(lessonRows(page)).toHaveCount(9);
-}
 async function readyLesson(page: Page, n = 1) {
   await openLessonList(page);
   await lessonRows(page).nth(n - 1).getByRole('button').click();
@@ -65,18 +55,6 @@ async function gameCorrectKey(page: Page) {
   const romaji = (await page.getByTestId('guide').textContent())?.trim() ?? '';
   await page.keyboard.press(romaji.charAt(0));
 }
-/** ゲームを最後まで正しく打つ（時計は止めてある）。 */
-async function playGameOut(page: Page) {
-  const total = Number(/\/ (\d+)$/.exec((await page.getByTestId('progress').textContent())?.trim() ?? '')?.[1]);
-  for (let i = 1; i <= total; i++) {
-    await expect(page.getByTestId('progress')).toHaveText(`${String(i)} / ${String(total)}`);
-    const romaji = (await page.getByTestId('guide').textContent())?.trim() ?? '';
-    for (const c of romaji) await page.keyboard.press(c);
-  }
-  await page.clock.runFor(20).catch(() => undefined);
-  await expect(page.locator('section.result')).toBeVisible();
-}
-
 /** 結果の画面の案内役のせりふ。 */
 async function resultLine(page: Page): Promise<string> {
   await expect(page.locator('section.result')).toBeVisible();
@@ -419,84 +397,12 @@ test.describe('絵とタイトル', () => {
   }
 
   test('LOOK-26・LOOK-5: すべての画面で、見出しと document.title は「unk-typing」で、ふりがなのない漢字がない', async ({ page }) => {
-    await page.clock.install({ time: BASE });
-    const visit = async (fn?: () => Promise<void>) => {
-      await fn?.();
+    const seen: ScreenName[] = [];
+    await visitAllScreens(page, async (screen) => {
+      seen.push(screen);
       await expectTitles(page);
-      expect(await unreadable(page)).toEqual([]);
-    };
-    await seed(page, []);
-    await visit(); // つくる
-    await page.getByRole('textbox').fill('たろう');
-    await page.getByRole('button', { name: 'けってい' }).click();
-    await expect(page.getByRole('button', { name: 'あそぶ ひとを かえる' })).toBeVisible();
-    await visit(); // ホーム
-    await page.getByRole('button', { name: 'あそぶ ひとを かえる' }).click();
-    await visit(async () => {
-      await expect(page.getByRole('heading', { name: 'だれが あそぶ？' })).toBeVisible();
+      expect(await unreadable(page), screen).toEqual([]);
     });
-    await page.getByRole('button', { name: /^\S+ たろう$/ }).click();
-    await expect(page.getByRole('button', { name: 'あそぶ ひとを かえる' })).toBeVisible();
-    // レッスン: 一覧・じゅんび・打つ・結果
-    await visit(() => openLessonList(page));
-    await lessonRows(page).nth(0).getByRole('button').click();
-    await visit(async () => {
-      await expect(page.getByText('スペースキーで はじめる')).toBeVisible();
-    });
-    await expect(page.locator('section.lesson')).toBeFocused();
-    await page.keyboard.press(' ');
-    await expect(page.getByTestId('prompt-key')).toBeVisible();
-    await visit();
-    await typeWrong(page);
-    await visit();
-    await page.keyboard.press(promptKeyPress(await promptKey(page)));
-    await visit();
-    await page.keyboard.press('Escape'); // 一覧にもどる
-    await expect(lessonRows(page)).toHaveCount(9);
-    await lessonRows(page).nth(0).getByRole('button').click();
-    await expect(page.getByText('スペースキーで はじめる')).toBeVisible();
-    await expect(page.locator('section.lesson')).toBeFocused();
-    await playLesson(page, { misses: 1 });
-    await visit(async () => {
-      await expect(page.locator('section.result')).toBeVisible();
-    });
-    await page.getByRole('button', { name: 'いちらんへ' }).click();
-    await page.getByRole('button', { name: 'ホームへ' }).click();
-    // ゲーム: 一覧・じゅんび・打つ・結果
-    await page.getByRole('button', { name: 'ことばの ゲーム', exact: true }).click();
-    await visit(async () => {
-      await expect(stageRows(page)).toHaveCount(7);
-    });
-    await stageRows(page).nth(0).getByRole('button').click();
-    await visit(async () => {
-      await expect(page.getByText('スペースキーで はじめる')).toBeVisible();
-    });
-    await expect(page.locator('section.game')).toBeFocused();
-    await page.clock.pauseAt(new Date(BASE.getTime() + 10 * 60 * 1000));
-    await page.keyboard.press(' ');
-    await expect(page.getByTestId('prompt-word')).toBeVisible();
-    await visit();
-    await page.keyboard.press('v');
-    await visit();
-    await playGameOut(page);
-    await visit();
-    await page.getByRole('button', { name: 'いちらんへ' }).click();
-    await page.getByRole('button', { name: 'ホームへ' }).click();
-    // きろく
-    await page.getByRole('button', { name: 'きろく', exact: true }).click();
-    await visit(async () => {
-      await expect(page.getByRole('heading', { name: 'きろく' })).toBeVisible();
-    });
-    await page.getByRole('button', { name: 'ホームへ' }).click();
-    // 消す確認
-    await page.getByRole('button', { name: 'あそぶ ひとを かえる' }).click();
-    await page.getByRole('button', { name: 'たろう を けす' }).click();
-    await visit(async () => {
-      await expect(page.getByRole('alertdialog')).toBeVisible();
-    });
+    expect(new Set(seen)).toEqual(new Set(ALL_SCREENS));
   });
 });
-
-function promptKeyPress(label: string): string {
-  return keyToPress(label);
-}

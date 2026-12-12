@@ -33,15 +33,17 @@ export function ResultScreen({ heading, scene, items, saved, actions, children }
   return (
     <section class="screen result">
       <h2>{heading}</h2>
-      <Guide scene={scene} />
-      <dl class="result-items">
-        {items.map(({ label, value }) => (
-          <div key={label} class="result-item">
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div class="result-top">
+        <Guide scene={scene} />
+        <dl class="result-items">
+          {items.map(({ label, value }) => (
+            <div key={label} class="result-item">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       {children}
       {!saved && (
         <p class="notice" role="status">
