@@ -2,7 +2,13 @@ import { useState } from 'preact/hooks';
 import { createPlayer, type PlayerChange, type PlayerError, type PlayersState, selectPlayer, updatePlayer } from '../domain/players';
 import type { KeyValueStore } from '../storage/kv';
 import { changePlayers, deletePlayer, loadPlayers, openPlayers } from '../storage/players';
+import { loadPlayerRecords, saveStageResult } from '../storage/records';
+import { lessonOf, LESSONS, type LessonNumber, nextLessonNumber } from '../data/lessons';
+import type { LessonResultSummary } from '../domain/lesson';
 import { HomeScreen } from './HomeScreen';
+import { LessonListScreen } from './LessonListScreen';
+import { LessonScreen } from './LessonScreen';
+import { ResultScreen } from './ResultScreen';
 import { PlayerForm } from './PlayerForm';
 import { RemoveConfirm } from './RemoveConfirm';
 import type { Screen } from './screen';
@@ -53,6 +59,15 @@ export function App({ store }: { readonly store: KeyValueStore }) {
         show({ name: 'select' });
       }
     : undefined;
+
+  /** 最後まで打ったレッスンの結果を、今の遊ぶ人の記録として保存し、結果の画面を出す。 */
+  function finishLesson(playerId: number, lesson: LessonNumber, summary: LessonResultSummary) {
+    const outcome = saveStageResult(store, playerId, lessonOf(lesson).stageId, {
+      accuracy: summary.accuracy,
+      playedAt: new Date().toISOString(),
+    });
+    show({ name: 'lessonResult', playerId, lesson, summary, outcome, saved: store.isPersistent() });
+  }
 
   function render() {
     // 画面が指す遊ぶ人がいないときは、最初の画面にもどす。
@@ -115,16 +130,84 @@ export function App({ store }: { readonly store: KeyValueStore }) {
                 show({ name: 'home', playerId: target.id });
               }}
             >
-              {TEXT.placeholder.backHome}
+              {TEXT.backHome}
             </button>
           </section>
         ) : null;
+      case 'lessons': {
+        if (!target) return null;
+        const records = loadPlayerRecords(store, target.id);
+        return (
+          <LessonListScreen
+            cleared={new Set(LESSONS.map((l) => l.stageId).filter((id) => records[id] !== undefined))}
+            onStart={(lesson) => {
+              show({ name: 'lesson', playerId: target.id, lesson });
+            }}
+            onHome={() => {
+              show({ name: 'home', playerId: target.id });
+            }}
+          />
+        );
+      }
+      case 'lesson':
+        return target ? (
+          <LessonScreen
+            lesson={lessonOf(current.lesson)}
+            onQuit={() => {
+              show({ name: 'lessons', playerId: target.id });
+            }}
+            onFinish={(summary) => {
+              finishLesson(target.id, current.lesson, summary);
+            }}
+          />
+        ) : null;
+      case 'lessonResult': {
+        if (!target) return null;
+        const { lesson, summary, saved } = current;
+        const next = nextLessonNumber(lesson);
+        const actions = [
+          {
+            label: TEXT.result.retry,
+            onSelect: () => {
+              show({ name: 'lesson', playerId: target.id, lesson });
+            },
+          },
+          ...(next === null
+            ? []
+            : [
+                {
+                  label: TEXT.result.next,
+                  onSelect: () => {
+                    show({ name: 'lesson', playerId: target.id, lesson: next });
+                  },
+                },
+              ]),
+          {
+            label: TEXT.result.toList,
+            onSelect: () => {
+              show({ name: 'lessons', playerId: target.id });
+            },
+          },
+        ];
+        return (
+          <ResultScreen
+            heading={`${String(lesson)}. ${TEXT.lessons.names[lesson]} ${TEXT.result.title}`}
+            items={[
+              { label: TEXT.result.typed, value: String(summary.typed) },
+              { label: TEXT.result.misses, value: String(summary.misses) },
+              { label: TEXT.result.accuracy, value: `${String(summary.accuracy)}%` },
+            ]}
+            saved={saved}
+            actions={actions}
+          />
+        );
+      }
       case 'home':
         return target ? (
           <HomeScreen
             player={target}
-            onOpen={(from) => {
-              show({ name: 'placeholder', playerId: target.id, from });
+            onOpen={(to) => {
+              show(to === 'lessons' ? { name: 'lessons', playerId: target.id } : { name: 'placeholder', playerId: target.id, from: to });
             }}
             onSwitchPlayer={() => {
               show({ name: 'select' });

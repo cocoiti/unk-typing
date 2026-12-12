@@ -408,8 +408,18 @@ test.describe('RECORD-24: こわれた遊ぶ人の情報', () => {
   }
 });
 
-test.describe('ホームの 3 つのボタン（仮の画面）', () => {
-  for (const name of ['きほんの れんしゅう', 'ことばの ゲーム', 'きろく']) {
+test.describe('ホームの 3 つのボタン', () => {
+  test('PLAYER-31: ホームの「きほんの れんしゅう」はレッスンの一覧に行き、「ホームへ」でホームにもどる', async ({ page }) => {
+    await seedPlayers(page, [taro], 1);
+    await choice(page, 'たろう').click();
+    await page.getByRole('button', { name: 'きほんの れんしゅう', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'きほんの れんしゅう' })).toBeVisible();
+    await page.getByRole('button', { name: 'ホームへ' }).click();
+    await expectHome(page, 'たろう', 'さかな');
+  });
+
+  // ゲームと「きろく」は、後続の Issue で本物の画面になるまで仮の画面。
+  for (const name of ['ことばの ゲーム', 'きろく']) {
     test(`ホームの「${name}」は仮の画面に行き、「ホームへ」でホームにもどる`, async ({ page }) => {
       await seedPlayers(page, [taro], 1);
       await choice(page, 'たろう').click();

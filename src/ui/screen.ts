@@ -1,5 +1,8 @@
 // 今出している画面。画面の切り替えはこの値で持つ（URL は 1 つ。docs/adr/2026-12-12-tech-stack.md）。
 // 画面を足すときは、ここに 1 つ足し、App の switch で出し分ける。
+import type { LessonNumber } from '../data/lessons';
+import type { LessonResultSummary } from '../domain/lesson';
+import type { AddOutcome, LessonResult } from '../domain/records';
 
 export type Screen =
   /** 遊ぶ人をつくる画面。 */
@@ -12,5 +15,19 @@ export type Screen =
   | { readonly name: 'remove'; readonly playerId: number }
   /** ホーム画面。playerId は今の遊ぶ人。 */
   | { readonly name: 'home'; readonly playerId: number }
+  /** きほんの練習のレッスンの一覧。 */
+  | { readonly name: 'lessons'; readonly playerId: number }
+  /** きほんの練習のレッスン（じゅんびの画面から最後のお題のキーまで）。 */
+  | { readonly name: 'lesson'; readonly playerId: number; readonly lesson: LessonNumber }
+  /** きほんの練習のレッスンの結果の画面。saved が false なら記録をこの端末に残せなかった。 */
+  | {
+      readonly name: 'lessonResult';
+      readonly playerId: number;
+      readonly lesson: LessonNumber;
+      readonly summary: LessonResultSummary;
+      /** 保存した記録の入れかえの結果（前回・じこベスト・メダル）。記録の表示に使う。 */
+      readonly outcome: AddOutcome<LessonResult>;
+      readonly saved: boolean;
+    }
   /** 仮の画面（「じゅんびちゅう」と「ホームへ」だけ）。後続の Issue が本物の画面に置き換える。 */
-  | { readonly name: 'placeholder'; readonly playerId: number; readonly from: 'lessons' | 'games' | 'records' };
+  | { readonly name: 'placeholder'; readonly playerId: number; readonly from: 'games' | 'records' };
