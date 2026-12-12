@@ -3,6 +3,7 @@
 import type { Finger, LessonNumber } from '../data/lessons';
 import type { MarkId } from '../domain/marks';
 import type { NicknameError, PlayerError } from '../domain/players';
+import type { Medal } from '../domain/records';
 
 export const TEXT = {
   appName: 'unk-typing',
@@ -103,5 +104,32 @@ export const TEXT = {
     retry: 'もういちど',
     next: 'つぎへ',
     toList: 'いちらんへ',
+    firstRecord: 'はじめての きろく',
+    bestUpdated: 'じこベスト こうしん',
+    previous: 'まえの かいと くらべると',
+    up: 'アップ',
+    newMedal: 'あたらしい メダル',
+    medal: 'メダル',
+  },
+  medals: {
+    bronze: 'どう',
+    silver: 'ぎん',
+    gold: 'きん',
+  } satisfies Record<Medal, string>,
+  records: {
+    title: 'きろく',
+    games: 'ことばの ゲーム',
+    lessons: 'きほんの れんしゅう',
+    score: 'とくてん',
+    accuracy: 'せいかくさ',
+    speed: 'はやさ',
+    best: 'じこベスト',
+    day: 'ひづけ',
+    recent: 'さいきんの 10かい',
+    notPlayed: 'まだ あそんでいないよ',
+    clear: 'きろくを けす',
+    clearQuestion: 'ほんとうに けす？',
+    clearWarning: 'いまの あそぶ ひとの きろくと メダルが ぜんぶ きえるよ',
+    clearConfirm: 'けす',
   },
 } as const;

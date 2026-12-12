@@ -2,15 +2,17 @@ import { useState } from 'preact/hooks';
 import { createPlayer, type PlayerChange, type PlayerError, type PlayersState, selectPlayer, updatePlayer } from '../domain/players';
 import type { KeyValueStore } from '../storage/kv';
 import { changePlayers, deletePlayer, loadPlayers, openPlayers } from '../storage/players';
-import { loadPlayerRecords, saveStageResult } from '../storage/records';
-import { lessonOf, LESSONS, type LessonNumber, nextLessonNumber } from '../data/lessons';
+import { deletePlayerRecords, loadPlayerRecords, saveStageResult } from '../storage/records';
+import { lessonOf, type LessonNumber, nextLessonNumber } from '../data/lessons';
 import type { LessonResultSummary } from '../domain/lesson';
 import { HomeScreen } from './HomeScreen';
 import { LessonListScreen } from './LessonListScreen';
 import { LessonScreen } from './LessonScreen';
 import { ResultScreen } from './ResultScreen';
 import { PlayerForm } from './PlayerForm';
+import { RecordsScreen } from './RecordsScreen';
 import { RemoveConfirm } from './RemoveConfirm';
+import { ResultRecord } from './ResultRecord';
 import type { Screen } from './screen';
 import { SelectScreen } from './SelectScreen';
 import { TEXT } from './text';
@@ -134,12 +136,10 @@ export function App({ store }: { readonly store: KeyValueStore }) {
             </button>
           </section>
         ) : null;
-      case 'lessons': {
-        if (!target) return null;
-        const records = loadPlayerRecords(store, target.id);
-        return (
+      case 'lessons':
+        return target ? (
           <LessonListScreen
-            cleared={new Set(LESSONS.map((l) => l.stageId).filter((id) => records[id] !== undefined))}
+            records={loadPlayerRecords(store, target.id)}
             onStart={(lesson) => {
               show({ name: 'lesson', playerId: target.id, lesson });
             }}
@@ -147,8 +147,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
               show({ name: 'home', playerId: target.id });
             }}
           />
-        );
-      }
+        ) : null;
       case 'lesson':
         return target ? (
           <LessonScreen
@@ -163,7 +162,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
         ) : null;
       case 'lessonResult': {
         if (!target) return null;
-        const { lesson, summary, saved } = current;
+        const { lesson, summary, outcome, saved } = current;
         const next = nextLessonNumber(lesson);
         const actions = [
           {
@@ -199,15 +198,32 @@ export function App({ store }: { readonly store: KeyValueStore }) {
             ]}
             saved={saved}
             actions={actions}
-          />
+          >
+            <ResultRecord outcome={outcome} />
+          </ResultScreen>
         );
       }
+      case 'records':
+        return target ? (
+          <RecordsScreen
+            player={target}
+            records={loadPlayerRecords(store, target.id)}
+            onHome={() => {
+              show({ name: 'home', playerId: target.id });
+            }}
+            onClear={() => {
+              deletePlayerRecords(store, target.id);
+              // 消したあとの記録を読み直して出す。
+              show({ name: 'records', playerId: target.id });
+            }}
+          />
+        ) : null;
       case 'home':
         return target ? (
           <HomeScreen
             player={target}
             onOpen={(to) => {
-              show(to === 'lessons' ? { name: 'lessons', playerId: target.id } : { name: 'placeholder', playerId: target.id, from: to });
+              show(to === 'games' ? { name: 'placeholder', playerId: target.id, from: to } : { name: to, playerId: target.id });
             }}
             onSwitchPlayer={() => {
               show({ name: 'select' });

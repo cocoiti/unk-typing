@@ -66,6 +66,17 @@ export function medalFor(accuracy: number): Medal {
   return 'bronze';
 }
 
+export const MEDALS: readonly Medal[] = ['bronze', 'silver', 'gold'];
+
+/** どう・ぎん・きんそれぞれの数。ステージごとのいちばん上のメダル（StageRecord.medal）で数える。 */
+export function medalCounts(records: Iterable<StageRecord | undefined>): Record<Medal, number> {
+  const counts: Record<Medal, number> = { bronze: 0, silver: 0, gold: 0 };
+  for (const record of records) {
+    if (record) counts[record.medal] += 1;
+  }
+  return counts;
+}
+
 export function higherMedal(a: Medal, b: Medal): Medal {
   return MEDAL_RANK[b] > MEDAL_RANK[a] ? b : a;
 }

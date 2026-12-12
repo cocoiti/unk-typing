@@ -355,3 +355,191 @@ input:focus-visible,
 .notice {
   font-weight: bold;
 }
+
+.medal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: bold;
+}
+
+.medal svg {
+  flex: none;
+}
+
+.result-record {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-record p {
+  margin: 0;
+}
+
+.record-news {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.result-diffs dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 4px 0 0;
+}
+
+.result-diff {
+  display: flex;
+  gap: 8px;
+  font-weight: bold;
+}
+
+.result-diff dd {
+  margin: 0;
+}
+
+.result-medal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/* PLAT-14: 「きろく」の画面は画面の高さに収め、行のならびだけをその中で縦にスクロールする。 */
+.app:has(> .records) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 960px;
+  padding-top: 8px;
+  padding-bottom: 16px;
+}
+
+.app:has(> .records) > h1 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.screen.records {
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+
+.records-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.records-header h2 {
+  margin: 0;
+}
+
+.medal-counts {
+  display: flex;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0 auto;
+}
+
+.medal-counts li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.medal-count {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.records-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.records-tabs button[aria-pressed="true"] {
+  background: var(--accent);
+}
+
+.record-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  padding: 0 4px 0 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.record-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.record-name {
+  font-weight: bold;
+  min-width: 14em;
+}
+
+.record-best {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.record-best-label {
+  font-weight: bold;
+}
+
+.record-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.record-number {
+  display: flex;
+  gap: 4px;
+}
+
+.record-number dd {
+  margin: 0;
+  font-weight: bold;
+}
+
+.record-recent {
+  flex-basis: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.record-recent ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-weight: bold;
+}
+
+.not-played {
+  font-weight: bold;
+}
