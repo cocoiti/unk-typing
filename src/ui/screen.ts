@@ -11,4 +11,6 @@ export type Screen =
   /** 遊ぶ人を消す確認。 */
   | { readonly name: 'remove'; readonly playerId: number }
   /** ホーム画面。playerId は今の遊ぶ人。 */
-  | { readonly name: 'home'; readonly playerId: number };
+  | { readonly name: 'home'; readonly playerId: number }
+  /** 仮の画面（「じゅんびちゅう」と「ホームへ」だけ）。後続の Issue が本物の画面に置き換える。 */
+  | { readonly name: 'placeholder'; readonly playerId: number; readonly from: 'lessons' | 'games' | 'records' };

@@ -45,6 +45,13 @@ export const TEXT = {
     confirm: 'けす',
   },
   home: {
+    lessons: 'きほんの れんしゅう',
+    games: 'ことばの ゲーム',
+    records: 'きろく',
     switchPlayer: 'あそぶ ひとを かえる',
+  },
+  placeholder: {
+    message: 'じゅんびちゅう',
+    backHome: 'ホームへ',
   },
 } as const;

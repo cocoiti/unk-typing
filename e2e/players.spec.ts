@@ -407,3 +407,16 @@ test.describe('RECORD-24: こわれた遊ぶ人の情報', () => {
     });
   }
 });
+
+test.describe('ホームの 3 つのボタン（仮の画面）', () => {
+  for (const name of ['きほんの れんしゅう', 'ことばの ゲーム', 'きろく']) {
+    test(`ホームの「${name}」は仮の画面に行き、「ホームへ」でホームにもどる`, async ({ page }) => {
+      await seed(page, { players: [taro], lastId: 1 });
+      await choice(page, 'たろう').click();
+      await page.getByRole('button', { name, exact: true }).click();
+      await expect(page.getByText('じゅんびちゅう')).toBeVisible();
+      await page.getByRole('button', { name: 'ホームへ' }).click();
+      await expectHome(page, 'たろう', 'さかな');
+    });
+  }
+});

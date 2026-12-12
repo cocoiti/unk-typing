@@ -68,5 +68,11 @@ export function openBrowserStore(): KeyValueStore {
   } catch {
     backend = null;
   }
-  return createKeyValueStore(backend);
+  const store = createKeyValueStore(backend);
+  // 起動時に書きこみと削除を試し、書けなければここでメモリに切りかえる。
+  store.set(PROBE_KEY, '1');
+  store.remove(PROBE_KEY);
+  return store;
 }
+
+export const PROBE_KEY = 'unk-typing:v1:probe';

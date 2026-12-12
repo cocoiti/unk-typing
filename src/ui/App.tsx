@@ -105,10 +105,27 @@ export function App({ store }: { readonly store: KeyValueStore }) {
             }}
           />
         ) : null;
+      case 'placeholder':
+        return target ? (
+          <section class="screen placeholder">
+            <p>{TEXT.placeholder.message}</p>
+            <button
+              type="button"
+              onClick={() => {
+                show({ name: 'home', playerId: target.id });
+              }}
+            >
+              {TEXT.placeholder.backHome}
+            </button>
+          </section>
+        ) : null;
       case 'home':
         return target ? (
           <HomeScreen
             player={target}
+            onOpen={(from) => {
+              show({ name: 'placeholder', playerId: target.id, from });
+            }}
             onSwitchPlayer={() => {
               show({ name: 'select' });
             }}
