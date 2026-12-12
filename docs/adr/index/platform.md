@@ -4,4 +4,5 @@
 
 | ADR | 決定の要点 | 関連 |
 |-----|-----------|------|
+| [2026-12-12-csp-meta-build-only](../2026-12-12-csp-meta-build-only.md) | CSP は本番ビルドの index.html の meta にだけ入れ、行き先は 'self' に閉じ、style 属性の文字列を使わない | docs/spec/platform.md, vite.config.ts, eslint.config.js, e2e/dist.spec.ts, e2e/app.spec.ts |
 | [2026-12-12-physical-keyboard-only](../2026-12-12-physical-keyboard-only.md) | 物理キーボードを前提にし、画面の中のキーボードとオフライン対応は MVP に入れない | docs/spec/platform.md |

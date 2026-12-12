@@ -4,3 +4,6 @@ dist/
 .env*
 .claude/*
 !.claude/workflow.json
+playwright-report/
+test-results/
+blob-report/
