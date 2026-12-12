@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, lessonOf } from '../data/lessons';
 import { classifyKey, type KeyInput } from './key';
-import { accuracyOf, type LessonState, makeLessonKeys, pressLessonKey, startLesson, summarizeLesson } from './lesson';
+import { type LessonState, makeLessonKeys, pressLessonKey, startLesson, summarizeLesson } from './lesson';
+import { accuracyOf } from './score';
 
 /** 決まった種から同じ並びを出す乱数（mulberry32）。 */
 function seeded(seed: number): () => number {

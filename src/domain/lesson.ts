@@ -1,6 +1,7 @@
 // きほんの練習のレッスンの進み方（docs/spec/lessons.md「レッスンの始まり」「お題のキーを打つ」「出題」「レッスンの終わり」）。
 // 状態を受け取り、新しい状態を返す純粋な関数だけでできている。キーの読み取りは key.ts の classifyKey が行う。
 import type { KeyAction } from './key';
+import { accuracyOf } from './score';
 
 /** 0 以上 1 未満の数を返す乱数（Math.random と同じ形）。 */
 export type Random = () => number;
@@ -121,12 +122,6 @@ export interface LessonResultSummary {
   readonly misses: number;
   /** 正確さ（%）。 */
   readonly accuracy: number;
-}
-
-/** 正確さ（%）: 打ったキーの数 ÷（打ったキーの数 + ミスの数）× 100 の小数点以下を切り捨てた値。どちらも 0 なら 0。 */
-export function accuracyOf(typed: number, misses: number): number {
-  const total = typed + misses;
-  return total > 0 ? Math.floor((typed * 100) / total) : 0;
 }
 
 /** 最後まで打ったレッスンの結果。 */
