@@ -349,7 +349,7 @@ test.describe('保存', () => {
     const order = async (p: Page) => {
       await expect(selectHeading(p)).toBeVisible();
       return {
-        names: (await p.getByRole('main').getByRole('button', { name: /^\S+ \S+$/ }).allTextContents()).map((t) => t.trim()),
+        names: (await p.getByRole('main').getByRole('button', { name: /^\S+ \S+$/ }).filter({ hasNotText: /^おと / }).allTextContents()).map((t) => t.trim()),
         marks: await p.getByRole('main').locator('img[data-mark]').evaluateAll((els) => els.map((e) => e.getAttribute('alt'))),
       };
     };

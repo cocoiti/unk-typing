@@ -12,11 +12,13 @@ import {
   startLesson,
   summarizeLesson,
 } from '../domain/lesson';
+import { pressResultOf } from '../domain/press';
 import { Guide } from './Guide';
 import { Hands } from './Hands';
 import { keyLabel } from './key-label';
 import { type KeyMark, Keyboard } from './Keyboard';
 import { PressFeedback } from './PressFeedback';
+import { playSound } from './sound';
 import { TEXT } from './text';
 
 interface Props {
@@ -37,6 +39,8 @@ const HOME_LABEL = TEXT.lesson.homeKeys(HOME_KEYS.map(keyLabel).join(' '));
 
 export function LessonScreen({ lesson, onQuit, onFinish }: Props) {
   const [state, setState] = useState<LessonState>(() => startLesson(makeLessonKeys(lesson, Math.random)));
+  /** キーを続けて速く押しても 1 回ずつ判定と効果音を出せるよう、描画を待たずに今の状態を持つ。 */
+  const latest = useRef(state);
   const root = useRef<HTMLElement>(null);
   const handlers = useRef({ onQuit, onFinish });
   handlers.current = { onQuit, onFinish };
@@ -57,7 +61,13 @@ export function LessonScreen({ lesson, onQuit, onFinish }: Props) {
       }
       // 文字のキーは判定だけに使う（スペースでページが動いたり、ボタンが押されたりしないようにする）。
       if (action.kind === 'char') event.preventDefault();
-      setState((current) => pressLessonKey(current, action));
+      const current = latest.current;
+      const next = pressLessonKey(current, action);
+      if (next === current) return;
+      latest.current = next;
+      setState(next);
+      const result = pressResultOf(current, next);
+      if (result) playSound(result);
     }
     window.addEventListener('keydown', onKeyDown);
     return () => {

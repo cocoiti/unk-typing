@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameStage } from '../data/stages';
 import { type GameResultSummary, type GameState, pickWords, pressGameKey, startGame, summarizeGame } from '../domain/game';
 import { classifyKey } from '../domain/key';
+import { pressResultOf } from '../domain/press';
 import { guide } from '../domain/romaji';
 import { Guide } from './Guide';
 import { PressFeedback } from './PressFeedback';
+import { playSound } from './sound';
 import { TEXT } from './text';
 
 interface Props {
@@ -21,6 +23,8 @@ interface Props {
 
 export function GameScreen({ stage, onQuit, onFinish, now = () => performance.now() }: Props) {
   const [state, setState] = useState<GameState>(() => startGame(pickWords(stage.words, stage.count, Math.random)));
+  /** キーを続けて速く押しても 1 回ずつ判定と効果音を出せるよう、描画を待たずに今の状態を持つ。 */
+  const latest = useRef(state);
   const root = useRef<HTMLElement>(null);
   const handlers = useRef({ onQuit, onFinish, now });
   handlers.current = { onQuit, onFinish, now };
@@ -41,8 +45,13 @@ export function GameScreen({ stage, onQuit, onFinish, now = () => performance.no
       }
       // 文字のキーは判定だけに使う（スペースでページが動いたり、ボタンが押されたりしないようにする）。
       if (action.kind === 'char') event.preventDefault();
-      const time = handlers.current.now();
-      setState((current) => pressGameKey(current, action, time));
+      const current = latest.current;
+      const next = pressGameKey(current, action, handlers.current.now());
+      if (next === current) return;
+      latest.current = next;
+      setState(next);
+      const result = pressResultOf(current, next);
+      if (result) playSound(result);
     }
     window.addEventListener('keydown', onKeyDown);
     return () => {
