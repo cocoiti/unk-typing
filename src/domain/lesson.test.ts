@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, lessonOf } from '../data/lessons';
 import { classifyKey, type KeyInput } from './key';
-import { type LessonState, makeLessonKeys, pressLessonKey, startLesson, summarizeLesson } from './lesson';
+import { lastPressOf, type LessonState, makeLessonKeys, pressLessonKey, startLesson, summarizeLesson } from './lesson';
 import { accuracyOf } from './score';
 
 /** 決まった種から同じ並びを出す乱数（mulberry32）。 */
@@ -220,5 +220,21 @@ describe('結果', () => {
     expect(accuracyOf(2, 1)).toBe(66);
     expect(accuracyOf(0, 0)).toBe(0);
     expect(accuracyOf(0, 3)).toBe(0);
+  });
+});
+
+describe('lastPressOf', () => {
+  it('打つ前・じゅんびの画面・打ち終えたあとは null、まちがえたら miss、正しく打ったら correct', () => {
+    expect(lastPressOf(startLesson(['a', 's']))).toBeNull();
+    const first = started(['a', 's']);
+    expect(lastPressOf(first)).toBeNull();
+    const miss = press(first, letter('k'));
+    expect(lastPressOf(miss)).toBe('miss');
+    const correct = press(miss, letter('a'));
+    expect(lastPressOf(correct)).toBe('correct');
+    expect(lastPressOf(press(correct, letter('k')))).toBe('miss');
+    const done = press(correct, letter('s'));
+    expect(done.phase).toBe('done');
+    expect(lastPressOf(done)).toBeNull();
   });
 });

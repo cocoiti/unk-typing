@@ -20,3 +20,10 @@ npm run test:e2e    # 本番ビルドを vite preview で /unk-typing/ の下に
 ```
 
 `test:e2e` のポートは既定で 4173。ほかで使っているときは `E2E_PORT=3105 npm run test:e2e` のように変える。
+
+## 絵の出典とライセンス
+
+- 案内役（`src/assets/guide/`）と目じるし（`src/assets/marks/`）の絵は、このプロダクトのために作ったオリジナルの絵。画像: Google Antigravity で生成。
+- 生成した画像には、Google の SynthID の見えない透かしが入っている。
+- これらの画像の扱いは、Google の生成 AI の利用規約に従う。
+- メダル・キーボード・手の絵は、このリポジトリの中で描いた SVG。

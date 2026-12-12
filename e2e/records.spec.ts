@@ -9,7 +9,7 @@ const RECORDS_KEY = 'unk-typing:v1:records';
 
 type Seed = { id: number; nickname: string; mark: string };
 const taro: Seed = { id: 1, nickname: 'たろう', mark: 'fish' };
-const hanako: Seed = { id: 2, nickname: 'はなこ', mark: 'rocket' };
+const hanako: Seed = { id: 2, nickname: 'はなこ', mark: 'airplane' };
 
 type Rec = { score?: number; accuracy: number; speed?: number; playedAt: string };
 type StageRec = { recent: Rec[]; best: Rec; medal: 'bronze' | 'silver' | 'gold' };
@@ -696,14 +696,14 @@ test.describe('遊ぶ人ごとの記録', () => {
     const before = strip(await recordsText(page, 'たろう'));
     await page.getByRole('button', { name: 'たろう を かえる' }).click();
     await page.getByRole('textbox').fill('タロー');
-    await page.getByRole('radio', { name: 'うさぎ' }).check();
+    await page.getByRole('radio', { name: 'パン' }).check();
     await page.getByRole('button', { name: 'けってい' }).click();
     await expect(choice(page, 'タロー')).toBeVisible();
     await enter(page, 'タロー');
-    await expect(main(page).getByRole('img', { name: 'うさぎ' })).toBeVisible();
+    await expect(main(page).getByRole('img', { name: 'パン' })).toBeVisible();
     await openRecords(page);
     await expect(main(page).getByText('タロー', { exact: true })).toBeVisible();
-    await expect(main(page).getByRole('img', { name: 'うさぎ' })).toBeVisible();
+    await expect(main(page).getByRole('img', { name: 'パン' })).toBeVisible();
     await homeButton(page).click();
     await changeButton(page).click();
     expect(strip(await recordsText(page, 'タロー'))).toBe(before);

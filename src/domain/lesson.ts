@@ -2,6 +2,7 @@
 // 状態を受け取り、新しい状態を返す純粋な関数だけでできている。キーの読み取りは key.ts の classifyKey が行う。
 import type { KeyAction } from './key';
 import { pick, type Random, shuffle } from './random';
+import type { PressResult } from './romaji';
 import { accuracyOf } from './score';
 
 /** 出題のもとになるレッスンの決まり。 */
@@ -96,6 +97,13 @@ export function pressLessonKey(state: LessonState, action: KeyAction): LessonSta
     case 'done':
       return state;
   }
+}
+
+/** 打っているときの、直前に打ったキーが合っていたか。まだ打っていない・打っていないときは null。 */
+export function lastPressOf(state: LessonState): PressResult | null {
+  if (state.phase !== 'typing') return null;
+  if (state.wrongKey !== null) return 'miss';
+  return state.index > 0 ? 'correct' : null;
 }
 
 export interface LessonResultSummary {

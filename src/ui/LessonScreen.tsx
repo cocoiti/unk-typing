@@ -3,10 +3,20 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { fingerFor, type Finger, HOME_KEYS, type Lesson } from '../data/lessons';
 import { classifyKey } from '../domain/key';
-import { type LessonResultSummary, type LessonState, makeLessonKeys, pressLessonKey, startLesson, summarizeLesson } from '../domain/lesson';
+import {
+  lastPressOf,
+  type LessonResultSummary,
+  type LessonState,
+  makeLessonKeys,
+  pressLessonKey,
+  startLesson,
+  summarizeLesson,
+} from '../domain/lesson';
+import { Guide } from './Guide';
 import { Hands } from './Hands';
 import { keyLabel } from './key-label';
 import { type KeyMark, Keyboard } from './Keyboard';
+import { PressFeedback } from './PressFeedback';
 import { TEXT } from './text';
 
 interface Props {
@@ -92,6 +102,7 @@ export function LessonScreen({ lesson, onQuit, onFinish }: Props) {
           <p>
             <span class="status-label">{TEXT.lesson.misses}</span> <span data-testid="misses">{state.misses}</span>
           </p>
+          <PressFeedback result={lastPressOf(state)} count={state.index + state.misses} />
         </div>
         <p class="prompt-key" data-testid="prompt-key" aria-label={TEXT.lesson.prompt} aria-live="polite">
           {keyLabel(target)}
@@ -112,6 +123,7 @@ export function LessonScreen({ lesson, onQuit, onFinish }: Props) {
           {TEXT.cancel}
         </button>
       </div>
+      <Guide scene="start" compact={state.phase === 'typing'} />
       {body()}
     </section>
   );

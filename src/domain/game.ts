@@ -3,7 +3,7 @@
 // ことばの判定は romaji.ts が行う。時刻（ミリ秒）は呼ぶ側が渡す。
 import type { KeyAction } from './key';
 import { type Random, shuffle } from './random';
-import { isDone, type JudgeState, press, startJudge } from './romaji';
+import { isDone, type JudgeState, press, type PressResult, startJudge } from './romaji';
 import { accuracyOf, scoreOf, speedOf } from './score';
 
 /**
@@ -23,6 +23,7 @@ export type GameState =
   /**
    * ことばを打っている。index は今のことばの位置（0 から）、judge は今のことばの判定。
    * correct・misses はゲーム全体の正しく打ったキーの数とミスの数。startedAt は 1 つめのことばが出た時刻。
+   * lastPress は直前に打ったキーが合っていたか（まだ打っていなければ null）。
    */
   | {
       readonly phase: 'typing';
@@ -32,6 +33,7 @@ export type GameState =
       readonly correct: number;
       readonly misses: number;
       readonly startedAt: number;
+      readonly lastPress: PressResult | null;
     }
   /** 最後のことばを打ち終えた。elapsedMs は 1 つめのことばが出てから打ち終えるまでの時間。 */
   | {
@@ -59,19 +61,19 @@ export function pressGameKey(state: GameState, action: KeyAction, now: number): 
   switch (state.phase) {
     case 'ready': {
       if (action.ch !== ' ') return state;
-      return { phase: 'typing', words: state.words, index: 0, judge: startJudge(state.words[0] ?? ''), correct: 0, misses: 0, startedAt: now };
+      return { phase: 'typing', words: state.words, index: 0, judge: startJudge(state.words[0] ?? ''), correct: 0, misses: 0, startedAt: now, lastPress: null };
     }
     case 'typing': {
       const { state: judge, result } = press(state.judge, action.ch);
-      if (result === 'miss') return { ...state, judge, misses: state.misses + 1 };
+      if (result === 'miss') return { ...state, judge, misses: state.misses + 1, lastPress: 'miss' };
       const correct = state.correct + 1;
-      if (!isDone(judge)) return { ...state, judge, correct };
+      if (!isDone(judge)) return { ...state, judge, correct, lastPress: 'correct' };
       const index = state.index + 1;
       const next = state.words[index];
       if (next === undefined) {
         return { phase: 'done', words: state.words, correct, misses: state.misses, elapsedMs: now - state.startedAt };
       }
-      return { ...state, index, judge: startJudge(next), correct };
+      return { ...state, index, judge: startJudge(next), correct, lastPress: 'correct' };
     }
     case 'done':
       return state;

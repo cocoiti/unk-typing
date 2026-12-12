@@ -7,8 +7,10 @@ import { lessonOf, type LessonNumber, nextLessonNumber } from '../data/lessons';
 import { gameStageOf, type GameStageNumber, nextGameStageNumber } from '../data/stages';
 import type { GameResultSummary } from '../domain/game';
 import type { LessonResultSummary } from '../domain/lesson';
+import { resultScene } from '../data/lines';
 import { GameListScreen } from './GameListScreen';
 import { GameScreen } from './GameScreen';
+import { Guide } from './Guide';
 import { HomeScreen } from './HomeScreen';
 import { LessonListScreen } from './LessonListScreen';
 import { LessonScreen } from './LessonScreen';
@@ -94,27 +96,33 @@ export function App({ store }: { readonly store: KeyValueStore }) {
     switch (current.name) {
       case 'create':
         return (
-          <PlayerForm
-            title={TEXT.form.createTitle}
-            onSubmit={(nickname, mark) => apply(changePlayers(store, (state) => createPlayer(state, nickname, mark)), toHome)}
-            onCancel={cancelToSelect}
-          />
+          <>
+            <Guide scene="first" showName />
+            <PlayerForm
+              title={TEXT.form.createTitle}
+              onSubmit={(nickname, mark) => apply(changePlayers(store, (state) => createPlayer(state, nickname, mark)), toHome)}
+              onCancel={cancelToSelect}
+            />
+          </>
         );
       case 'select':
         return (
-          <SelectScreen
-            state={players}
-            onChoose={(id) => apply(changePlayers(store, (state) => selectPlayer(state, id)), toHome)}
-            onEdit={(id) => {
-              show({ name: 'edit', playerId: id });
-            }}
-            onRemove={(id) => {
-              show({ name: 'remove', playerId: id });
-            }}
-            onCreate={() => {
-              show({ name: 'create' });
-            }}
-          />
+          <>
+            <Guide scene="first" showName />
+            <SelectScreen
+              state={players}
+              onChoose={(id) => apply(changePlayers(store, (state) => selectPlayer(state, id)), toHome)}
+              onEdit={(id) => {
+                show({ name: 'edit', playerId: id });
+              }}
+              onRemove={(id) => {
+                show({ name: 'remove', playerId: id });
+              }}
+              onCreate={() => {
+                show({ name: 'create' });
+              }}
+            />
+          </>
         );
       case 'edit':
         return target ? (
@@ -192,6 +200,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
         return (
           <ResultScreen
             heading={`${String(lesson)}. ${TEXT.lessons.names[lesson]} ${TEXT.result.title}`}
+            scene={resultScene(outcome, summary.accuracy)}
             items={[
               { label: TEXT.result.typed, value: String(summary.typed) },
               { label: TEXT.result.misses, value: String(summary.misses) },
@@ -262,6 +271,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
         return (
           <ResultScreen
             heading={`${String(stage)}. ${gameStageOf(stage).name} ${TEXT.result.title}`}
+            scene={resultScene(outcome, summary.accuracy)}
             items={[
               { label: TEXT.result.score, value: String(summary.score) },
               { label: TEXT.result.accuracy, value: `${String(summary.accuracy)}%` },
