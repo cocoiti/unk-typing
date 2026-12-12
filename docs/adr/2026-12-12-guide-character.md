@@ -1,5 +1,6 @@
 ---
-status: accepted
+status: superseded
+superseded_by: 2026-12-12-guide-character-images
 domain: presentation
 summary: 案内役はうんちの形のオリジナルの友だちキャラクターにし、既存の学習の本のブランドと紛れる要素を決まりで外す
 related: [docs/spec/presentation.md]

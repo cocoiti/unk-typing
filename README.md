@@ -20,3 +20,9 @@ npm run test:e2e    # 本番ビルドを vite preview で /unk-typing/ の下に
 ```
 
 `test:e2e` のポートは既定で 4173。ほかで使っているときは `E2E_PORT=3105 npm run test:e2e` のように変える。
+
+## 絵の出典とライセンス
+
+- 案内役（`src/assets/guide/`）と目じるし（`src/assets/marks/`）の絵は、このプロダクトのために作ったオリジナルの絵。画像: FLUX.2 klein 4B で生成。
+- 生成に使ったモデル FLUX.2 [klein] 4B（Black Forest Labs）は Apache License 2.0 で公開されている（モデルカード: https://huggingface.co/black-forest-labs/FLUX.2-klein-4B ）。このリポジトリにはモデルを入れず、作った絵だけを入れる。
+- メダル・キーボード・手の絵は、このリポジトリの中で描いた SVG。

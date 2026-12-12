@@ -6,6 +6,8 @@ import type { GameStage } from '../data/stages';
 import { type GameResultSummary, type GameState, pickWords, pressGameKey, startGame, summarizeGame } from '../domain/game';
 import { classifyKey } from '../domain/key';
 import { guide } from '../domain/romaji';
+import { Guide } from './Guide';
+import { PressFeedback } from './PressFeedback';
 import { TEXT } from './text';
 
 interface Props {
@@ -68,6 +70,7 @@ export function GameScreen({ stage, onQuit, onFinish, now = () => performance.no
           <p>
             <span class="status-label">{TEXT.lesson.misses}</span> <span data-testid="misses">{state.misses}</span>
           </p>
+          <PressFeedback result={state.lastPress} count={state.correct + state.misses} />
         </div>
         <p class="prompt-word" data-testid="prompt-word" aria-label={TEXT.game.prompt} aria-live="polite">
           {word}
@@ -93,6 +96,7 @@ export function GameScreen({ stage, onQuit, onFinish, now = () => performance.no
           {TEXT.cancel}
         </button>
       </div>
+      <Guide scene="start" compact={state.phase === 'typing'} />
       {body()}
     </section>
   );

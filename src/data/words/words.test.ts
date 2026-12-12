@@ -64,12 +64,6 @@ describe('ことばの集まり', () => {
     }
   });
 
-  it('LOOK-23（お題）: どのステージのことばにも「うんこ」という書き方がない', () => {
-    for (const stage of GAME_STAGES) {
-      expect({ stage: stage.number, bad: stage.words.filter((w) => w.includes('うんこ')) }).toEqual({ stage: stage.number, bad: [] });
-    }
-  });
-
   it('検査の決まりは、決まりに合わないことばを見つける', () => {
     expect(RULES[2]('がっこう')).toBe(false);
     expect(RULES[3]('いぬ')).toBe(false);

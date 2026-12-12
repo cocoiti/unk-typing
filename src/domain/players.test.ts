@@ -64,8 +64,8 @@ describe('遊ぶ人をつくる（players.md「遊ぶ人をつくる」）', () 
   });
 
   it('決まりに合わないニックネームでは、何もつくらず理由を返す', () => {
-    expect(createPlayer(withPlayers('たろう'), ' たろう ', 'car')).toEqual({ ok: false, error: 'duplicate' });
-    expect(createPlayer(NO_PLAYERS, '', 'car')).toEqual({ ok: false, error: 'empty' });
+    expect(createPlayer(withPlayers('たろう'), ' たろう ', 'train')).toEqual({ ok: false, error: 'duplicate' });
+    expect(createPlayer(NO_PLAYERS, '', 'train')).toEqual({ ok: false, error: 'empty' });
   });
 
   it(`${String(MAX_PLAYERS)} 人いるときは、つくれない`, () => {
@@ -86,9 +86,9 @@ describe('遊ぶ人をつくる（players.md「遊ぶ人をつくる」）', () 
 
 describe('ニックネーム・目じるしを変える（players.md「ニックネーム・目じるしを変える」）', () => {
   it('自分の今のニックネームのまま、目じるしだけを変えられる', () => {
-    const state = ok(updatePlayer(withPlayers('たろう', 'はなこ'), 1, 'たろう', 'car'));
+    const state = ok(updatePlayer(withPlayers('たろう', 'はなこ'), 1, 'たろう', 'train'));
     expect(state.players).toEqual([
-      { id: 1, nickname: 'たろう', mark: 'car' },
+      { id: 1, nickname: 'たろう', mark: 'train' },
       { id: 2, nickname: 'はなこ', mark: FIRST_MARK },
     ]);
   });

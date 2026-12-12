@@ -26,13 +26,13 @@ async function seedPlayers(page: Page, players: Seed[], lastSelectedId: number |
   await seed(page, { [PLAYERS_KEY]: JSON.stringify(playersValue(players, lastSelectedId)), ...extra });
 }
 
-const MARKS = ['cat', 'rabbit', 'fish', 'apple', 'riceball', 'rocket', 'car', 'chick'];
+const MARKS = ['cat', 'bread', 'train', 'fish', 'apple', 'airplane', 'bear', 'riceball'];
 function many(n: number): Seed[] {
   return Array.from({ length: n }, (_, i) => ({ id: i + 1, nickname: `ひと${String(i + 1)}`, mark: MARKS[i % MARKS.length] ?? 'cat' }));
 }
 
 const taro: Seed = { id: 1, nickname: 'たろう', mark: 'fish' };
-const hanako: Seed = { id: 2, nickname: 'はなこ', mark: 'rocket' };
+const hanako: Seed = { id: 2, nickname: 'はなこ', mark: 'airplane' };
 
 const createHeading = (page: Page) => page.getByRole('heading', { name: 'あそぶ ひとを つくろう' });
 const selectHeading = (page: Page) => page.getByRole('heading', { name: 'だれが あそぶ？' });
@@ -167,7 +167,7 @@ test.describe('えらぶ画面', () => {
     await expect(selectHeading(page)).toBeVisible();
     const names = await page.getByRole('main').getByRole('button', { name: /^\S+ ひと\d$/ }).allTextContents();
     expect(names.map((t) => t.trim())).toEqual(players.map((p) => p.nickname));
-    await expect(page.getByRole('main').getByRole('img')).toHaveCount(players.length);
+    await expect(page.getByRole('main').locator('img[data-mark]')).toHaveCount(players.length);
   });
 
   test('PLAYER-13: 1 人だけでも、ホーム画面ではなくえらぶ画面が出る', async ({ page }) => {
@@ -180,7 +180,7 @@ test.describe('えらぶ画面', () => {
     await seedPlayers(page, [taro, hanako], 2);
     await expect(choice(page, 'はなこ')).toBeFocused();
     await page.keyboard.press('Enter');
-    await expectHome(page, 'はなこ', 'ロケット');
+    await expectHome(page, 'はなこ', 'ひこうき');
   });
 
   test('PLAYER-15: 遊ぶ人をクリックすると、その人のホーム画面になる', async ({ page }) => {
@@ -209,7 +209,7 @@ test.describe('えらぶ画面', () => {
     await page.keyboard.press('ArrowUp');
     await expect(choice(page, 'ひと2')).toBeFocused();
     await page.keyboard.press('Enter');
-    await expectHome(page, 'ひと2', 'うさぎ');
+    await expectHome(page, 'ひと2', 'パン');
   });
 
   test('PLAYER-17: ホーム画面で「あそぶ ひとを かえる」を選ぶと、えらぶ画面が出る', async ({ page }) => {
@@ -229,24 +229,24 @@ test.describe('ニックネーム・目じるしを変える', () => {
     const before = await page.evaluate((k) => localStorage.getItem(k), RECORDS_KEY);
     await editPlayer(page, 'たろう');
     await nicknameBox(page).fill('タロー');
-    await page.getByRole('radio', { name: 'うさぎ' }).check();
+    await page.getByRole('radio', { name: 'パン' }).check();
     await decide(page).click();
     await expect(selectHeading(page)).toBeVisible();
     await expect(choice(page, 'タロー')).toBeVisible();
-    await expect(choice(page, 'タロー').getByRole('img', { name: 'うさぎ' })).toBeVisible();
+    await expect(choice(page, 'タロー').getByRole('img', { name: 'パン' })).toBeVisible();
     await choice(page, 'タロー').click();
-    await expectHome(page, 'タロー', 'うさぎ');
+    await expectHome(page, 'タロー', 'パン');
     expect(await page.evaluate((k) => localStorage.getItem(k), RECORDS_KEY)).toBe(before);
   });
 
   test('PLAYER-22: ニックネームを変えずに目じるしだけ変えると、重複の表示は出ず保存される', async ({ page }) => {
     await seedPlayers(page, [taro, hanako], 1);
     await editPlayer(page, 'たろう');
-    await page.getByRole('radio', { name: 'くるま' }).check();
+    await page.getByRole('radio', { name: 'でんしゃ' }).check();
     await decide(page).click();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(selectHeading(page)).toBeVisible();
-    expect((await savedPlayers(page)).map((p) => [p.nickname, p.mark])).toEqual([['たろう', 'car'], ['はなこ', 'rocket']]);
+    expect((await savedPlayers(page)).map((p) => [p.nickname, p.mark])).toEqual([['たろう', 'train'], ['はなこ', 'airplane']]);
   });
 
   for (const [label, value, message] of [
@@ -343,17 +343,17 @@ test.describe('保存', () => {
     await create(page, 'たろう', 'さかな');
     await changeButton(page).click();
     await page.getByRole('button', { name: 'あたらしくつくる' }).click();
-    await create(page, 'はなこ', 'ロケット');
-    await expectHome(page, 'はなこ', 'ロケット');
+    await create(page, 'はなこ', 'ひこうき');
+    await expectHome(page, 'はなこ', 'ひこうき');
 
     const order = async (p: Page) => {
       await expect(selectHeading(p)).toBeVisible();
       return {
         names: (await p.getByRole('main').getByRole('button', { name: /^\S+ \S+$/ }).allTextContents()).map((t) => t.trim()),
-        marks: await p.getByRole('main').getByRole('img').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))),
+        marks: await p.getByRole('main').locator('img[data-mark]').evaluateAll((els) => els.map((e) => e.getAttribute('alt'))),
       };
     };
-    const expected = { names: ['たろう', 'はなこ'], marks: ['さかな', 'ロケット'] };
+    const expected = { names: ['たろう', 'はなこ'], marks: ['さかな', 'ひこうき'] };
 
     await page.reload();
     expect(await order(page)).toEqual(expected);
@@ -377,7 +377,7 @@ test.describe('保存', () => {
     await seedPlayers(page, [taro], 1);
     await editPlayer(page, 'たろう');
     await nicknameBox(page).fill('タロー');
-    await page.getByRole('radio', { name: 'くるま' }).check();
+    await page.getByRole('radio', { name: 'でんしゃ' }).check();
     await page.getByRole('button', { name: 'やめる' }).click();
     await expect(selectHeading(page)).toBeVisible();
     expect(await savedPlayers(page)).toEqual([taro]);

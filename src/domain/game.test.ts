@@ -115,6 +115,19 @@ describe('じゅんびの画面', () => {
 });
 
 describe('ことばを打つ', () => {
+  it('直前のキーが合っていたかを lastPress に持つ（始めたばかりは null、ことばが変わっても合っていたまま）', () => {
+    const started = typing(press(startGame(['い', 'ねこ']), SPACE));
+    expect(started.lastPress).toBeNull();
+    const miss = typing(press(started, letter('x')));
+    expect(miss.lastPress).toBe('miss');
+    const correct = typing(press(miss, letter('i')));
+    expect(correct.index).toBe(1);
+    expect(correct.lastPress).toBe('correct');
+    const inWord = typing(press(correct, letter('n')));
+    expect(inWord.lastPress).toBe('correct');
+    expect(typing(press(inWord, letter('x'))).lastPress).toBe('miss');
+  });
+
   it('正しいキーで正しく打ったキーの数が 1 増え、ミスの数は変わらない', () => {
     const state = typing(press(press(startGame(['いぬ']), SPACE), letter('i')));
     expect(state.correct).toBe(1);

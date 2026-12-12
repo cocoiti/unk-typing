@@ -25,12 +25,12 @@ function create(store: KeyValueStore, nickname: string, mark = FIRST_MARK): numb
 describe('遊ぶ人の保存（players.md「保存」）', () => {
   it('登録した遊ぶ人と最後に選ばれた人は、開き直しても同じニックネーム・目じるし・順番で読める', () => {
     const { backend, store } = setup();
-    create(store, 'たろう', 'car');
+    create(store, 'たろう', 'train');
     create(store, 'はなこ', 'fish');
     changePlayers(store, (state) => selectPlayer(state, 1));
     expect(openPlayers(createKeyValueStore(backend))).toEqual({
       players: [
-        { id: 1, nickname: 'たろう', mark: 'car' },
+        { id: 1, nickname: 'たろう', mark: 'train' },
         { id: 2, nickname: 'はなこ', mark: 'fish' },
       ],
       lastSelectedId: 1,
@@ -63,9 +63,9 @@ describe('PLAYER-21: ニックネームと目じるしを変えても記録は�
     const id = create(store, 'たろう', 'cat');
     saveStageResult(store, id, 'game-1', result(100));
     const before = backend.items.get(RECORDS_KEY);
-    const change = changePlayers(store, (state) => updatePlayer(state, id, 'タロー', 'rocket'));
+    const change = changePlayers(store, (state) => updatePlayer(state, id, 'タロー', 'airplane'));
     expect(change.ok).toBe(true);
-    expect(loadPlayers(store).players).toEqual([{ id, nickname: 'タロー', mark: 'rocket' }]);
+    expect(loadPlayers(store).players).toEqual([{ id, nickname: 'タロー', mark: 'airplane' }]);
     expect(backend.items.get(RECORDS_KEY)).toBe(before);
   });
 });

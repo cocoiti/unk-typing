@@ -2,6 +2,8 @@
 // きほんの練習もゲームも使う。出す数字（items）と選べる操作（actions）は使う側が決める。
 // 前回との差・じこベスト・メダルなどの記録の表示は children に入れる（ResultRecord）。
 import type { ComponentChildren } from 'preact';
+import type { LineScene } from '../data/lines';
+import { Guide } from './Guide';
 import { TEXT } from './text';
 
 export interface ResultItem {
@@ -16,6 +18,8 @@ export interface ResultAction {
 
 interface Props {
   readonly heading: string;
+  /** 案内役のせりふの場面（よい結果は good、よくない結果は bad。resultScene で決める）。 */
+  readonly scene: Extract<LineScene, 'good' | 'bad'>;
   /** 今回の結果の数字（例: うった キー 20）。 */
   readonly items: readonly ResultItem[];
   /** false なら「この たんまつでは きろくを のこせないよ」を出す。 */
@@ -25,10 +29,11 @@ interface Props {
   readonly children?: ComponentChildren;
 }
 
-export function ResultScreen({ heading, items, saved, actions, children }: Props) {
+export function ResultScreen({ heading, scene, items, saved, actions, children }: Props) {
   return (
     <section class="screen result">
       <h2>{heading}</h2>
+      <Guide scene={scene} />
       <dl class="result-items">
         {items.map(({ label, value }) => (
           <div key={label} class="result-item">

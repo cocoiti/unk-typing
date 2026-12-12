@@ -3,6 +3,7 @@
 import type { Finger, LessonNumber } from '../data/lessons';
 import type { MarkId } from '../domain/marks';
 import type { NicknameError, PlayerError } from '../domain/players';
+import type { PressResult } from '../domain/romaji';
 import type { Medal } from '../domain/records';
 
 export const TEXT = {
@@ -11,14 +12,19 @@ export const TEXT = {
   backHome: 'ホームへ',
   marks: {
     cat: 'ねこ',
-    rabbit: 'うさぎ',
+    bread: 'パン',
+    train: 'でんしゃ',
     fish: 'さかな',
     apple: 'りんご',
+    airplane: 'ひこうき',
+    bear: 'くま',
     riceball: 'おにぎり',
-    rocket: 'ロケット',
-    car: 'くるま',
-    chick: 'ひよこ',
   } satisfies Record<MarkId, string>,
+  // 打ったときの記号の読み上げ。まちがいでも、しかることばにしない。
+  feedback: {
+    correct: 'あってる',
+    miss: 'おしい',
+  } satisfies Record<PressResult, string>,
   form: {
     createTitle: 'あそぶ ひとを つくろう',
     editTitle: 'ニックネームと めじるしを かえる',

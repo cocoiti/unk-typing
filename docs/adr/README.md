@@ -79,5 +79,5 @@ python3 ~/dotfiles/scripts/adr-index.py
 | presentation | 1 | [index/presentation.md](index/presentation.md) |
 | records | 1 | [index/records.md](index/records.md) |
 | romaji-input | 2 | [index/romaji-input.md](index/romaji-input.md) |
-| （置き換え済み・廃止・取り下げ） | 0 | [index/inactive.md](index/inactive.md) |
+| （置き換え済み・廃止・取り下げ） | 1 | [index/inactive.md](index/inactive.md) |
 <!-- adr-index:end -->
