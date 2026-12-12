@@ -21,6 +21,10 @@ npm run test:e2e    # 本番ビルドを vite preview で /unk-typing/ の下に
 
 `test:e2e` のポートは既定で 4173。ほかで使っているときは `E2E_PORT=3105 npm run test:e2e` のように変える。
 
+## 公開
+
+`main` への push で CI が通ると、`dist/` を GitHub Pages に公開する（`.github/workflows/ci.yml` の `deploy`）。PR では動かない。リポジトリの Pages の設定は「Source: GitHub Actions」にする。公開は人の OK のあとに有効にする。
+
 ## 絵の出典とライセンス
 
 - 案内役（`src/assets/guide/`）と目じるし（`src/assets/marks/`）の絵は、このプロダクトのために作ったオリジナルの絵。画像: FLUX.2 klein 4B で生成。
