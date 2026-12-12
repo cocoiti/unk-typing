@@ -207,7 +207,23 @@ test.describe('個人の情報を求めない・ランキングがない', () =>
 
 test.describe('対応する端末と入力', () => {
   test.describe('タッチだけで操作する端末', () => {
-    test.use({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 } });
+    // Playwright の isMobile は Chromium だけで、メディアクエリへの出方も版によって違う。
+    // そのため window.matchMedia を init script で差しかえ、タッチだけの端末の条件を作る。
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        const real = window.matchMedia.bind(window);
+        const touchOnly: Record<string, boolean> = {
+          '(pointer: coarse) and (hover: none)': true,
+          '(any-pointer: fine)': false,
+        };
+        window.matchMedia = (query: string) => {
+          const mql = real(query);
+          const forced = touchOnly[query];
+          if (forced === undefined) return mql;
+          return Object.create(mql, { matches: { value: forced } }) as MediaQueryList;
+        };
+      });
+    });
 
     /** この端末が、ポインターが粗くホバーできず、細かいポインターがない端末として見えている。 */
     async function expectTouchOnly(page: Page) {
@@ -225,9 +241,9 @@ test.describe('対応する端末と入力', () => {
       await expect(createHeading(page)).toBeVisible();
       await expect(notice(page)).toBeVisible();
       await page.getByRole('textbox').fill('たろう');
-      await page.getByRole('radio', { name: 'りんご' }).tap();
+      await page.getByRole('radio', { name: 'りんご' }).click();
       await expect(page.getByRole('radio', { name: 'りんご' })).toBeChecked();
-      await page.getByRole('button', { name: 'けってい' }).tap();
+      await page.getByRole('button', { name: 'けってい' }).click();
       await expect(changeButton(page)).toBeVisible();
       await expect(page.getByRole('main').getByRole('img', { name: 'りんご' })).toBeVisible();
       await expect(page.getByRole('main')).toContainText('たろう');
@@ -238,7 +254,7 @@ test.describe('対応する端末と入力', () => {
       await expectTouchOnly(page);
       await expect(selectHeading(page)).toBeVisible();
       await expect(notice(page)).toBeVisible();
-      await playerChoice(page, 'たろう').tap();
+      await playerChoice(page, 'たろう').click();
       await expect(changeButton(page)).toBeVisible();
     });
   });

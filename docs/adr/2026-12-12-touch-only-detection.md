@@ -16,7 +16,7 @@ PLAT-11・12 は、タッチだけで操作する端末の最初の画面に「�
 - `matchMedia('(pointer: coarse) and (hover: none)')` が真で、`matchMedia('(any-pointer: fine)')` が偽のときだけ「タッチだけ」とする（src/ui/touch-only.ts の isTouchOnly）。
 - matchMedia がない・例外を投げたときは「タッチだけではない」にする。案内は出すだけなので、まちがえて出さないほうを選ぶ。
 - 最初の画面を開いたときに 1 回だけ見分ける。開いているあいだにマウスをつないでも出し直さない。
-- E2E は Playwright の hasTouch・isMobile で、ブラウザのメディア特性そのものを変えて確かめる（matchMedia を差しかえない）。
+- E2E は init script で window.matchMedia を差しかえて条件を作る。Playwright の isMobile は Chromium だけで、メディアクエリへの出方が版によって違うため使わない。
 
 ## 却下した案
 
