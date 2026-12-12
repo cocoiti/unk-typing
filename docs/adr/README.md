@@ -73,7 +73,7 @@ python3 ~/dotfiles/scripts/adr-index.py
 <!-- adr-index:start -->
 | ドメイン | 有効な ADR | 目次 |
 |---------|-----------|------|
-| cross | 1 | [index/cross.md](index/cross.md) |
+| cross | 2 | [index/cross.md](index/cross.md) |
 | game | 1 | [index/game.md](index/game.md) |
 | platform | 2 | [index/platform.md](index/platform.md) |
 | presentation | 1 | [index/presentation.md](index/presentation.md) |

@@ -1,0 +1,14 @@
+// 今出している画面。画面の切り替えはこの値で持つ（URL は 1 つ。docs/adr/2026-12-12-tech-stack.md）。
+// 画面を足すときは、ここに 1 つ足し、App の switch で出し分ける。
+
+export type Screen =
+  /** 遊ぶ人をつくる画面。 */
+  | { readonly name: 'create' }
+  /** えらぶ画面。 */
+  | { readonly name: 'select' }
+  /** 遊ぶ人のニックネーム・目じるしを変える画面。 */
+  | { readonly name: 'edit'; readonly playerId: number }
+  /** 遊ぶ人を消す確認。 */
+  | { readonly name: 'remove'; readonly playerId: number }
+  /** ホーム画面。playerId は今の遊ぶ人。 */
+  | { readonly name: 'home'; readonly playerId: number };

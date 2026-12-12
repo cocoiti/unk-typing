@@ -1,7 +1,126 @@
-export function App() {
+import { useState } from 'preact/hooks';
+import { createPlayer, type PlayerChange, type PlayerError, type PlayersState, selectPlayer, updatePlayer } from '../domain/players';
+import type { KeyValueStore } from '../storage/kv';
+import { changePlayers, deletePlayer, loadPlayers, openPlayers } from '../storage/players';
+import { HomeScreen } from './HomeScreen';
+import { PlayerForm } from './PlayerForm';
+import { RemoveConfirm } from './RemoveConfirm';
+import type { Screen } from './screen';
+import { SelectScreen } from './SelectScreen';
+import { TEXT } from './text';
+
+interface View {
+  readonly players: PlayersState;
+  readonly screen: Screen;
+}
+
+/** サイトを開いたとき・遊ぶ人がいなくなったときの画面。1 人以上いればえらぶ画面、いなければつくる画面。 */
+function startScreen(players: PlayersState): Screen {
+  return players.players.length > 0 ? { name: 'select' } : { name: 'create' };
+}
+
+export function App({ store }: { readonly store: KeyValueStore }) {
+  const [view, setView] = useState<View>(() => {
+    const players = openPlayers(store);
+    return { players, screen: startScreen(players) };
+  });
+  const { players, screen } = view;
+
+  /** 保存した変更を画面に出す。保存できなかったときは保存の中身を読み直し、理由を返す。 */
+  function apply(change: PlayerChange, next: (state: PlayersState, playerId: number) => Screen): PlayerError | null {
+    if (change.ok) {
+      setView({ players: change.state, screen: next(change.state, change.player.id) });
+      return null;
+    }
+    const reloaded = loadPlayers(store);
+    setView((current) => ({
+      players: reloaded,
+      // 相手がもういないときは、一覧から選び直してもらう。
+      screen: change.error === 'notFound' || change.error === 'full' ? startScreen(reloaded) : current.screen,
+    }));
+    return change.error;
+  }
+
+  function show(next: Screen) {
+    setView((current) => ({ ...current, screen: next }));
+  }
+
+  const toSelect = (state: PlayersState): Screen => startScreen(state);
+  const toHome = (_: PlayersState, playerId: number): Screen => ({ name: 'home', playerId });
+  const hasPlayers = players.players.length > 0;
+  const cancelToSelect = hasPlayers
+    ? () => {
+        show({ name: 'select' });
+      }
+    : undefined;
+
+  function render() {
+    // 画面が指す遊ぶ人がいないときは、最初の画面にもどす。
+    const target = 'playerId' in screen ? players.players.find((p) => p.id === screen.playerId) : undefined;
+    const current: Screen = 'playerId' in screen && !target ? startScreen(players) : screen;
+
+    switch (current.name) {
+      case 'create':
+        return (
+          <PlayerForm
+            title={TEXT.form.createTitle}
+            onSubmit={(nickname, mark) => apply(changePlayers(store, (state) => createPlayer(state, nickname, mark)), toHome)}
+            onCancel={cancelToSelect}
+          />
+        );
+      case 'select':
+        return (
+          <SelectScreen
+            state={players}
+            onChoose={(id) => apply(changePlayers(store, (state) => selectPlayer(state, id)), toHome)}
+            onEdit={(id) => {
+              show({ name: 'edit', playerId: id });
+            }}
+            onRemove={(id) => {
+              show({ name: 'remove', playerId: id });
+            }}
+            onCreate={() => {
+              show({ name: 'create' });
+            }}
+          />
+        );
+      case 'edit':
+        return target ? (
+          <PlayerForm
+            key={target.id}
+            title={TEXT.form.editTitle}
+            initialNickname={target.nickname}
+            initialMark={target.mark}
+            onSubmit={(nickname, mark) => apply(changePlayers(store, (state) => updatePlayer(state, target.id, nickname, mark)), toSelect)}
+            onCancel={cancelToSelect}
+          />
+        ) : null;
+      case 'remove':
+        return target ? (
+          <RemoveConfirm
+            player={target}
+            onConfirm={() => apply(deletePlayer(store, target.id), toSelect)}
+            onCancel={() => {
+              show({ name: 'select' });
+            }}
+          />
+        ) : null;
+      case 'home':
+        return target ? (
+          <HomeScreen
+            player={target}
+            onSwitchPlayer={() => {
+              show({ name: 'select' });
+            }}
+          />
+        ) : null;
+    }
+  }
+
   return (
     <main class="app">
-      <h1>unk-typing</h1>
+      <h1>{TEXT.appName}</h1>
+      {render()}
     </main>
   );
 }
