@@ -1,6 +1,6 @@
 // 「きろく」の画面（docs/spec/records.md「伸びの表示」「メダル」「記録を消す」）。今の遊ぶ人の記録だけを出す。
 // 「ホームへ」「きろくを けす」は行のならびの外に置き、行のならびだけがその中で縦にスクロールする（PLAT-14）。
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { LESSONS } from '../data/lessons';
 import { GAME_STAGES } from '../data/stages';
 import type { Player } from '../domain/players';
@@ -152,7 +152,9 @@ function RecordRow({ stageId, name, record }: RowProps) {
 /** 「ほんとうに けす？」。「けす」を選んだときだけ消す。「やめる」と Esc では何も変えない。 */
 function ClearConfirm({ onConfirm, onCancel }: { readonly onConfirm: () => void; readonly onCancel: () => void }) {
   const cancel = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
+  // 確認が画面に出た時点で Esc を受けられるよう、描画の直後（paint の前）に登録する。
+  // useEffect だと paint のあとに遅れて走り、その間の Esc を取りこぼす。
+  useLayoutEffect(() => {
     // まちがえて Enter を押しても消えないよう、「やめる」を選択の位置にする。
     cancel.current?.focus();
     const onKey = (event: KeyboardEvent) => {
