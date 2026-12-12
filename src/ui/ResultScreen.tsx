@@ -1,9 +1,11 @@
 // 結果の画面の共通の部品（docs/spec/lessons.md「レッスンの終わり」、docs/spec/records.md「伸びの表示」「保存できないとき」）。
 // きほんの練習もゲームも使う。出す数字（items）と選べる操作（actions）は使う側が決める。
 // 前回との差・じこベスト・メダルなどの記録の表示は children に入れる（ResultRecord）。
+// よい結果（scene が good）のときは、記録の表示の横に、にじいろの うんちを出す（docs/spec/presentation.md「結果の画面のごほうび」）。
 import type { ComponentChildren } from 'preact';
 import type { LineScene } from '../data/lines';
 import { Guide } from './Guide';
+import { RainbowReward } from './RainbowReward';
 import { TEXT } from './text';
 
 export interface ResultItem {
@@ -44,7 +46,10 @@ export function ResultScreen({ heading, scene, items, saved, actions, children }
           ))}
         </dl>
       </div>
-      {children}
+      <div class="result-middle">
+        {children}
+        {scene === 'good' && <RainbowReward />}
+      </div>
       {!saved && (
         <p class="notice" role="status">
           {TEXT.result.cannotSave}

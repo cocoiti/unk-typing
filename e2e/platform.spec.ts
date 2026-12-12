@@ -378,6 +378,20 @@ test.describe('画面の大きさ（横 1024 × 縦 600）', () => {
     for (const screen of ALL_SCREENS) expect([...(parts.get(screen) ?? [])], screen).toContain('button');
   });
 
+  test('PLAT-14: よい結果の結果の画面（にじいろの うんち付き）でも、横のスクロールが出ず、絵・案内役・ボタンが縦にスクロールせずに見えている', async ({ page }) => {
+    await toHome(page);
+    await finishLesson1(page);
+    const rainbow = page.getByRole('img', { name: 'にじいろの うんち', exact: true });
+    await expect(rainbow).toBeVisible();
+    await expect(rainbow).toBeInViewport({ ratio: 1 });
+    expect(await layoutProblems(page)).toEqual({ horizontal: false, scrollY: 0, outside: [] });
+    await resultToHome(page);
+    await finishGame1(page);
+    await expect(rainbow).toBeVisible();
+    await expect(rainbow).toBeInViewport({ ratio: 1 });
+    expect(await layoutProblems(page)).toEqual({ horizontal: false, scrollY: 0, outside: [] });
+  });
+
   test('PLAT-14: 遊ぶ人が 6 人（いちばん多い）でニックネームが 8 もじのえらぶ画面でも、すべてのボタンと案内役が見えている', async ({ page }) => {
     const marks = ['cat', 'bread', 'train', 'fish', 'apple', 'airplane'];
     const names = ['あいうえおかきく', 'さしすせそたちつ', 'なにぬねのはひふ', 'まみむめもやゆよ', 'らりるれろわをん', 'アイウエオカキク'];
@@ -449,6 +463,9 @@ test.describe('通信が切れたとき', () => {
     const image = page.getByTestId('guide-character').getByRole('img');
     await expect(image).toHaveJSProperty('complete', true);
     expect(await image.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+    const rainbow = page.getByRole('img', { name: 'にじいろの うんち', exact: true });
+    await expect(rainbow).toHaveJSProperty('complete', true);
+    expect(await rainbow.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByRole('button', { name: 'いちらんへ' })).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -461,6 +478,9 @@ test.describe('通信が切れたとき', () => {
     const image = page.getByTestId('guide-character').getByRole('img');
     await expect(image).toHaveJSProperty('complete', true);
     expect(await image.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+    const rainbow = page.getByRole('img', { name: 'にじいろの うんち', exact: true });
+    await expect(rainbow).toHaveJSProperty('complete', true);
+    expect(await rainbow.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 });

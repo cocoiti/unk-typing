@@ -129,6 +129,10 @@ export const TEXT = {
     up: 'アップ',
     newMedal: 'あたらしい メダル',
     medal: 'メダル',
+    /** よい結果のときに出す、にじいろの うんちの ことば（docs/spec/presentation.md「結果の画面のごほうび」）。 */
+    rainbow: 'にじいろ うんち でた！',
+    /** にじいろの うんちの絵の代わりの文。 */
+    rainbowAlt: 'にじいろの うんち',
   },
   medals: {
     bronze: 'どう',
