@@ -11,7 +11,7 @@ import type { LessonResultSummary } from '../domain/lesson';
 import { resultScene } from '../data/lines';
 import { GameListScreen } from './GameListScreen';
 import { GameScreen } from './GameScreen';
-import { Guide } from './Guide';
+import { FirstScreen } from './FirstScreen';
 import { HomeScreen } from './HomeScreen';
 import { LessonListScreen } from './LessonListScreen';
 import { LessonScreen } from './LessonScreen';
@@ -119,19 +119,17 @@ export function App({ store }: { readonly store: KeyValueStore }) {
     switch (current.name) {
       case 'create':
         return (
-          <>
-            <Guide scene="first" showName />
+          <FirstScreen>
             <PlayerForm
               title={TEXT.form.createTitle}
               onSubmit={(nickname, mark) => apply(changePlayers(store, (state) => createPlayer(state, nickname, mark)), toHome)}
               onCancel={cancelToSelect}
             />
-          </>
+          </FirstScreen>
         );
       case 'select':
         return (
-          <>
-            <Guide scene="first" showName />
+          <FirstScreen>
             <SelectScreen
               state={players}
               onChoose={(id) => apply(changePlayers(store, (state) => selectPlayer(state, id)), toHome)}
@@ -145,7 +143,7 @@ export function App({ store }: { readonly store: KeyValueStore }) {
                 show({ name: 'create' });
               }}
             />
-          </>
+          </FirstScreen>
         );
       case 'edit':
         return target ? (
@@ -340,11 +338,10 @@ export function App({ store }: { readonly store: KeyValueStore }) {
 
   return (
     <main class="app">
-      <div class="app-bar">
-        <h1>{TEXT.appName}</h1>
-        <SoundSwitch on={sound === 'on'} onToggle={toggleSound} ignoreSpace={screen.name === 'lesson' || screen.name === 'game'} />
-      </div>
+      <h1 class="app-title">{TEXT.appName}</h1>
       {render()}
+      {/* 音のスイッチは見た目では右上に置き、Tab の順では最後にする（画面の操作を先に選べるように）。 */}
+      <SoundSwitch on={sound === 'on'} onToggle={toggleSound} ignoreSpace={screen.name === 'lesson' || screen.name === 'game'} />
     </main>
   );
 }

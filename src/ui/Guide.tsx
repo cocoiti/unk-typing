@@ -11,6 +11,17 @@ import { createLinePicker, FACE_OF_SCENE, type LinePicker, type LineScene } from
 
 const FACES: Readonly<Record<GuideFace, string>> = { normal, happy, cheer };
 
+// 結果の画面の表情（happy・cheer）も、ページを開いたときに読みこんでおく。
+// 開いたあとで通信が切れても、結果の画面の絵が出る（PLAT-15）。読みこんだ絵は手ばなさないよう、ここで持つ。
+const preloaded: HTMLImageElement[] = [];
+if (typeof Image !== 'undefined') {
+  for (const src of Object.values(FACES)) {
+    const image = new Image();
+    image.src = src;
+    preloaded.push(image);
+  }
+}
+
 /** せりふの選び手。ページを開いているあいだ 1 つを使い、同じ場面で続けて同じせりふを出さない。 */
 export const LinePickerContext = createContext<LinePicker>(createLinePicker(Math.random));
 

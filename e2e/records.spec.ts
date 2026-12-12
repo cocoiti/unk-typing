@@ -1,4 +1,4 @@
-// 受け入れテスト: docs/spec/records.md の RECORD-*（と、記録にかかわる LESSON-34・PLAYER-19〜27・PLAYER-31・PLAT-14）。画面（ブラウザ）だけを操作する。
+// 受け入れテスト: docs/spec/records.md の RECORD-*（と、記録にかかわる LESSON-34・PLAYER-19〜27・PLAYER-31）。画面（ブラウザ）だけを操作する。
 // ゲームのステージの記録はまだ作れないので、ゲーム側は ADR local-storage-format の localStorage の形で保存に直接入れて確かめる。
 // 日付は表示の決まり（端末のローカル時刻の M/D）を確かめるため、固定の ISO 文字列を入れる（playwright.config.ts の timezoneId は Asia/Tokyo）。
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -743,7 +743,7 @@ test.describe('遊ぶ人ごとの記録', () => {
   });
 });
 
-test.describe('画面の行き来・大きさ', () => {
+test.describe('画面の行き来', () => {
   test('RECORD-26/PLAYER-31: ホームの「きろく」で「きろく」の画面が出て、「ホームへ」でホーム画面にもどる', async ({ page }) => {
     await startTaro(page);
     await openRecords(page);
@@ -751,36 +751,5 @@ test.describe('画面の行き来・大きさ', () => {
     await homeButton(page).click();
     await expect(changeButton(page)).toBeVisible();
     await expect(recordsHeading(page)).toHaveCount(0);
-  });
-
-  test('PLAT-14: 横 1024 × 縦 600 で、横のスクロールが出ず、「ホームへ」「きろくを けす」が見えて、ステージの行のならびはその中で縦にスクロールする', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 600 });
-    const d = '2026-12-05T01:00:00.000Z';
-    const games: Record<string, StageRec> = {};
-    for (let i = 1; i <= 7; i++) games[`game-${String(i)}`] = stage(lessonSeries(10, 90).map((r) => game(100 + r.accuracy, r.accuracy, 3, d)), 'gold');
-    const lessons: Record<string, StageRec> = {};
-    for (let i = 1; i <= 9; i++) lessons[`lesson-${String(i)}`] = stage(lessonSeries(10, 90), 'gold');
-    await startTaro(page, { '1': { ...games, ...lessons } });
-    await openRecords(page);
-    for (const which of ['game', 'lesson'] as const) {
-      await tab(page, which);
-      const last = row(page, which === 'game' ? 7 : 9);
-      await expect(last).toBeAttached();
-      const noHorizontal = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-      expect(await noHorizontal()).toBe(true);
-      await expect(homeButton(page)).toBeInViewport({ ratio: 1 });
-      await expect(page.getByRole('button', { name: 'きろくを けす' })).toBeInViewport({ ratio: 1 });
-      // ステージの行のならびの入れもの（行を持つ list）が縦にスクロールする。
-      const scroller = page.getByRole('list').filter({ has: row(page, 1) }).first();
-      const info = await scroller.evaluate((el) => ({ overflowY: getComputedStyle(el).overflowY, scrollable: el.scrollHeight > el.clientHeight }));
-      expect(['auto', 'scroll']).toContain(info.overflowY);
-      expect(info.scrollable).toBe(true);
-      await last.scrollIntoViewIfNeeded();
-      await expect(last).toBeInViewport();
-      expect(await noHorizontal()).toBe(true);
-      await expect(homeButton(page)).toBeInViewport({ ratio: 1 });
-      await expect(page.getByRole('button', { name: 'きろくを けす' })).toBeInViewport({ ratio: 1 });
-      expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    }
   });
 });

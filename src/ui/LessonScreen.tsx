@@ -1,5 +1,6 @@
 // じゅんびの画面と、お題のキーを打つ画面（docs/spec/lessons.md「レッスンの始まり」「お題のキーを打つ」「とちゅうでやめる」）。
 // キーはページ全体で受け取る。入力欄を置かないので、日本語入力の変換の途中の文字は画面に出ない。
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { fingerFor, type Finger, HOME_KEYS, type Lesson } from '../data/lessons';
 import { classifyKey } from '../domain/key';
@@ -83,18 +84,25 @@ export function LessonScreen({ lesson, onQuit, onFinish }: Props) {
 
   const name = TEXT.lessons.names[lesson.number];
 
-  function body() {
+  /** 案内役の横に出すもの（top）と、その下のキーボードの絵と手の絵（pictures）。 */
+  function body(): { top: ComponentChildren; pictures: ComponentChildren } {
     if (state.phase === 'ready') {
-      return (
-        <>
-          <p class="guide">{TEXT.lesson.homePosition}</p>
-          <p class="press-space">{TEXT.lesson.pressSpace}</p>
-          <Keyboard marks={HOME_MARKS} label={HOME_LABEL} />
-          <Hands active={new Set(Object.keys(HOME_FINGERS) as Finger[])} tips={HOME_FINGERS} label={HOME_LABEL} />
-        </>
-      );
+      return {
+        top: (
+          <>
+            <p class="guide">{TEXT.lesson.homePosition}</p>
+            <p class="press-space">{TEXT.lesson.pressSpace}</p>
+          </>
+        ),
+        pictures: (
+          <>
+            <Keyboard marks={HOME_MARKS} label={HOME_LABEL} />
+            <Hands active={new Set(Object.keys(HOME_FINGERS) as Finger[])} tips={HOME_FINGERS} label={HOME_LABEL} />
+          </>
+        ),
+      };
     }
-    if (state.phase === 'done') return null;
+    if (state.phase === 'done') return { top: null, pictures: null };
     const target = state.keys[state.index] ?? '';
     const finger = fingerFor(target);
     const marks = new Map<string, KeyMark>([[target, 'target']]);
@@ -102,26 +110,34 @@ export function LessonScreen({ lesson, onQuit, onFinish }: Props) {
     const keyboardLabel = [TEXT.lesson.target(keyLabel(target)), state.wrongKey === null ? '' : TEXT.lesson.wrong(keyLabel(state.wrongKey))]
       .filter((text) => text !== '')
       .join('、');
-    return (
-      <>
-        <div class="lesson-status">
-          <p>
-            <span class="status-label">{TEXT.lesson.progress}</span>{' '}
-            <span data-testid="progress">{`${String(state.index + 1)} / ${String(state.keys.length)}`}</span>
+    return {
+      top: (
+        <>
+          <div class="lesson-status">
+            <p>
+              <span class="status-label">{TEXT.lesson.progress}</span>{' '}
+              <span data-testid="progress">{`${String(state.index + 1)} / ${String(state.keys.length)}`}</span>
+            </p>
+            <p>
+              <span class="status-label">{TEXT.lesson.misses}</span> <span data-testid="misses">{state.misses}</span>
+            </p>
+            <PressFeedback result={lastPressOf(state)} count={state.index + state.misses} />
+          </div>
+          <p class="prompt-key" data-testid="prompt-key" aria-label={TEXT.lesson.prompt} aria-live="polite">
+            {keyLabel(target)}
           </p>
-          <p>
-            <span class="status-label">{TEXT.lesson.misses}</span> <span data-testid="misses">{state.misses}</span>
-          </p>
-          <PressFeedback result={lastPressOf(state)} count={state.index + state.misses} />
-        </div>
-        <p class="prompt-key" data-testid="prompt-key" aria-label={TEXT.lesson.prompt} aria-live="polite">
-          {keyLabel(target)}
-        </p>
-        <Keyboard marks={marks} label={keyboardLabel} />
-        <Hands active={new Set(finger ? [finger] : [])} label={finger ? TEXT.lesson.fingers[finger] : ''} />
-      </>
-    );
+        </>
+      ),
+      pictures: (
+        <>
+          <Keyboard marks={marks} label={keyboardLabel} />
+          <Hands active={new Set(finger ? [finger] : [])} label={finger ? TEXT.lesson.fingers[finger] : ''} />
+        </>
+      ),
+    };
   }
+
+  const { top, pictures } = body();
 
   return (
     <section class="screen lesson" ref={root} tabIndex={-1} data-phase={state.phase}>
@@ -133,8 +149,11 @@ export function LessonScreen({ lesson, onQuit, onFinish }: Props) {
           {TEXT.cancel}
         </button>
       </div>
-      <Guide scene="start" compact={state.phase === 'typing'} />
-      {body()}
+      <div class="play-top">
+        <Guide scene="start" compact={state.phase === 'typing'} />
+        <div class="play-main">{top}</div>
+      </div>
+      {pictures !== null && <div class="lesson-pictures">{pictures}</div>}
     </section>
   );
 }

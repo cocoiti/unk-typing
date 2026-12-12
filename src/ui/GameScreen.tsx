@@ -105,8 +105,10 @@ export function GameScreen({ stage, onQuit, onFinish, now = () => performance.no
           {TEXT.cancel}
         </button>
       </div>
-      <Guide scene="start" compact={state.phase === 'typing'} />
-      {body()}
+      <div class="play-top">
+        <Guide scene="start" compact={state.phase === 'typing'} />
+        <div class="play-main">{body()}</div>
+      </div>
     </section>
   );
 }
