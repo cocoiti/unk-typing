@@ -640,6 +640,57 @@ input:focus-visible,
   font-weight: bold;
 }
 
+/* 結果の画面の中の段。記録の表示と、よい結果のときの にじいろの うんちを横にならべる（重ねない。PLAT-14）。 */
+.result-middle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.result-middle > .result-record {
+  flex: 1 1 0;
+  min-width: 14em;
+}
+
+/* にじいろの うんち。絵のよこに ことばを出す。 */
+.rainbow-reward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.rainbow-image {
+  display: block;
+  object-fit: contain;
+  animation: rainbow-pop 800ms ease-out both;
+}
+
+.rainbow-text {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+@keyframes rainbow-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1.05);
+  }
+  75% {
+    transform: translateY(0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* PLAT-14: 「きろく」の画面は画面の高さに収め、行のならびだけをその中で縦にスクロールする。 */
 .app:has(> .records) {
   display: flex;
