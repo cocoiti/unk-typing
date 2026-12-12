@@ -60,6 +60,10 @@ test.describe('PLAT-6: 公開されるファイルが公開元の外を読み込
     expect(bad).toEqual([]);
   });
 
+  test('PLAT-6: dist に音のファイルがない（効果音はブラウザの中で作る）', () => {
+    expect(distFiles().filter((f) => /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|weba|mid|midi)$/i.test(f))).toEqual([]);
+  });
+
   test('PLAT-6: 検査は公開元の外や /unk-typing/ の外を指す読み込みを見つける', () => {
     const html =
       '<script src="https://cdn.example/a.js"></script><link href="//fonts.example/x.css">' +
