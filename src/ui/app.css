@@ -584,7 +584,7 @@ input:focus-visible,
   font-weight: bold;
 }
 
-/* 目じるしの絵。絵の地はクリーム色なので、角を丸めた枠に入れる。 */
+/* 目じるしの絵。背景を抜いた絵を、角を丸めた枠に入れる。 */
 .mark {
   display: block;
   flex: none;
@@ -622,12 +622,6 @@ input:focus-visible,
   fill: none;
   stroke: var(--color-surface);
   stroke-width: 1.5;
-}
-
-.medal-image .medal-letter {
-  font-size: 10px;
-  font-weight: 900;
-  fill: var(--color-ink);
 }
 
 /* 案内役と吹き出し。ふつうの並びに置き、打つ文字やキーの表示に重ねない。 */
