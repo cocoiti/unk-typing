@@ -1,4 +1,4 @@
-// 受け入れテスト: docs/spec/presentation.md の LOOK-1・2・3・4・5・8・9・20・22・25・26・9-1（と、メダル・目じるしの絵の置き換え）。画面（ブラウザ）だけを操作する。
+// 受け入れテスト: docs/spec/presentation.md の LOOK-1・2・3・4・5・8・9・20・22・25・26・9-1・26-1〜26-5（と、メダル・目じるしの絵の置き換え）。画面（ブラウザ）だけを操作する。
 // 案内役は data-testid の guide-character（絵）・guide-name（名前の札）・guide-line（せりふ）、打った結果は data-feedback で確かめる。
 // 案内役の名前は src/data/guide.ts の定数から読む。ことばの決まり（LOOK-21・23 など）は単体テストが確かめる。
 import { expect, test, type Page } from '@playwright/test';
@@ -7,6 +7,7 @@ import {
   ALL_SCREENS,
   lessonRows,
   openLessonList,
+  playGameOut,
   playLesson,
   seedPlayers as seed,
   stageRows,
@@ -404,5 +405,136 @@ test.describe('絵とタイトル', () => {
       expect(await unreadable(page), screen).toEqual([]);
     });
     expect(new Set(seen)).toEqual(new Set(ALL_SCREENS));
+  });
+});
+
+// ---- 結果の画面のごほうび（LOOK-26-1〜26-5）。絵は代わりの文「にじいろの うんち」の img、ことばは「にじいろ うんち でた！」で取る ----
+
+const rainbowImg = (page: Page) => page.getByRole('img', { name: 'にじいろの うんち', exact: true });
+const rainbowText = (page: Page) => page.getByText('にじいろ うんち でた！', { exact: true });
+
+async function expectRainbow(page: Page) {
+  await expect(rainbowImg(page)).toHaveCount(1);
+  await expect(rainbowImg(page)).toBeVisible();
+  await expect(rainbowImg(page)).toHaveJSProperty('complete', true);
+  expect(await rainbowImg(page).evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+  await expect(rainbowText(page)).toBeVisible();
+}
+
+async function expectNoRainbow(page: Page) {
+  await expect(rainbowImg(page)).toHaveCount(0);
+  await expect(rainbowText(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).not.toContainText('にじいろ');
+}
+
+/** ゲームのステージ 1 の最初から最後まで。misses 回だけ、最初にちがうキーを打つ。 */
+async function playGameStage(page: Page, misses = 0) {
+  await page.keyboard.press(' ');
+  await expect(page.getByTestId('prompt-word')).toBeVisible();
+  for (let i = 0; i < misses; i++) await page.keyboard.press('v');
+  await playGameOut(page);
+}
+
+test.describe('結果の画面のごほうび（にじいろの うんち）', () => {
+  test('LOOK-26-1: レッスンをミス 0 で終えると、にじいろの うんちの絵と「にじいろ うんち でた！」が出る', async ({ page }) => {
+    await toHome(page);
+    await readyLesson(page);
+    await playLesson(page);
+    await expect(page.locator('section.result')).toBeVisible();
+    await expectRainbow(page);
+  });
+
+  test('LOOK-26-2: ゲームのステージをよい結果で終えると、にじいろの うんちの絵と「にじいろ うんち でた！」が出る', async ({ page }) => {
+    await toHome(page);
+    await readyGame(page);
+    await playGameStage(page);
+    await expectRainbow(page);
+  });
+
+  test('LOOK-26-3: レッスンでよくない結果（前回より低く、正確さ 90% 未満）のとき、にじいろの うんちもことばも出ない', async ({ page }) => {
+    await toHome(page);
+    await readyLesson(page);
+    await playLesson(page);
+    await expectRainbow(page);
+    await page.getByRole('button', { name: 'もういちど' }).click();
+    await expect(page.locator('section.lesson')).toBeFocused();
+    await playLesson(page, { misses: 8 });
+    await expect(page.locator('section.result')).toBeVisible();
+    await expectNoRainbow(page);
+  });
+
+  test('LOOK-26-3: ゲームでよくない結果のとき、にじいろの うんちもことばも出ない', async ({ page }) => {
+    await toHome(page);
+    await readyGame(page);
+    await playGameStage(page);
+    await expectRainbow(page);
+    await page.getByRole('button', { name: 'もういちど' }).click();
+    await expect(page.locator('section.game')).toBeFocused();
+    await playGameStage(page, 20);
+    await expectNoRainbow(page);
+  });
+
+  test('LOOK-26-5: 横 1024 × 縦 600 で、よい結果の画面のにじいろの うんちが、案内役・せりふ・ボタンに重ならず、スクロールなしで見える', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 600 });
+    await toHome(page);
+    await readyLesson(page);
+    await playLesson(page);
+    await expectRainbow(page);
+    await expect(rainbowImg(page)).toBeInViewport({ ratio: 1 });
+    const result = await page.evaluate(() => {
+      const box = (e: Element) => {
+        const r = e.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      const img = document.querySelector('img[alt="にじいろの うんち"]');
+      const others = [
+        ...document.querySelectorAll('[data-testid="guide-character"], [data-testid="guide-character"] img, [data-testid="guide-line"], main button'),
+      ].map(box);
+      const root = document.documentElement;
+      return {
+        img: img ? box(img) : null,
+        others,
+        scrollable: root.scrollHeight > window.innerHeight || root.scrollWidth > window.innerWidth,
+        height: window.innerHeight,
+        width: window.innerWidth,
+      };
+    });
+    expect(result.img).not.toBeNull();
+    expect(result.others.length).toBeGreaterThanOrEqual(4);
+    const img = result.img as Box;
+    expect(img.width).toBeGreaterThan(0);
+    expect(img.x).toBeGreaterThanOrEqual(0);
+    expect(img.y).toBeGreaterThanOrEqual(0);
+    expect(img.x + img.width).toBeLessThanOrEqual(result.width);
+    expect(img.y + img.height).toBeLessThanOrEqual(result.height);
+    expect(result.others.filter((o) => overlap(img, o))).toEqual([]);
+    expect(result.scrollable).toBe(false);
+  });
+});
+
+test.describe('結果の画面のごほうび（動きを減らす設定）', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('LOOK-26-4・LOOK-20: 動きを減らす設定でも、にじいろの うんちとことばは出て、絵とその外側は動かない', async ({ page }) => {
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    await toHome(page);
+    await readyLesson(page);
+    await playLesson(page);
+    await expectRainbow(page);
+    const names = await rainbowImg(page).evaluate((img) => {
+      const out: string[] = [];
+      for (let e: Element | null = img; e && e !== document.documentElement; e = e.parentElement) out.push(getComputedStyle(e).animationName);
+      return out;
+    });
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((n) => n === 'none')).toBe(true);
+  });
+
+  test('LOOK-26-4: 動きを減らす設定で、ゲームのよい結果でも、にじいろの うんちは出て、絵は動かない', async ({ page }) => {
+    await toHome(page);
+    await readyGame(page);
+    await playGameStage(page);
+    await expectRainbow(page);
+    expect(await rainbowImg(page).evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
   });
 });
