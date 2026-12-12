@@ -1,6 +1,6 @@
 // ことばの集まりの検査（docs/spec/game.md「ステージの一覧」「ことばの集まり」）。
 // 条件に合わないことばがあれば、どのことばかを出して落ちる。
-// GAME-13（各 30 以上）は、ことばの集まりを増やす Issue（#8）がここに足す。
+// 出題（GAME-12）は src/domain/game.acceptance.test.ts が、この集まりで pickWords を呼んで確かめる。
 import { describe, expect, it } from 'vitest';
 import { GAME_STAGES, type GameStageNumber } from '../stages';
 import { guide, isDone, isTypable, press, startJudge } from '../../domain/romaji';
@@ -55,10 +55,18 @@ describe('ことばの集まり', () => {
     }
   });
 
-  it('同じステージの中に同じことばがない', () => {
+  it('GAME-13: ステージ 2〜7 はどれも 30 以上のことばを持ち、同じステージの中に同じことばがない', () => {
+    const few = GAME_STAGES.filter((s) => s.number !== 1 && s.words.length < 30).map((s) => [s.number, s.words.length]);
+    expect(few).toEqual([]);
     for (const stage of GAME_STAGES) {
       const dup = stage.words.filter((w, i) => stage.words.indexOf(w) !== i);
       expect({ stage: stage.number, dup }).toEqual({ stage: stage.number, dup: [] });
+    }
+  });
+
+  it('LOOK-23（お題）: どのステージのことばにも「うんこ」という書き方がない', () => {
+    for (const stage of GAME_STAGES) {
+      expect({ stage: stage.number, bad: stage.words.filter((w) => w.includes('うんこ')) }).toEqual({ stage: stage.number, bad: [] });
     }
   });
 

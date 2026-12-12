@@ -1,6 +1,6 @@
 // 受け入れテスト: docs/spec/game.md の GAME-*（画面の操作で確かめるもの）と、ゲームにかかわる RECORD-1/3/7/8/9・PLAYER-18・PLAYER-31。画面（ブラウザ）だけを操作する。
 // ことばは画面（ことばとローマ字のガイド）から読んで打つ。時間は page.clock の止めた時計で決める（実時間では待たない）。
-// ことばの集まり（GAME-13〜15）と得点の数式の細かい境目は、画面ではなく関数の受け入れテスト（src/domain/game.acceptance.test.ts）が確かめる。
+// ことばの集まり（GAME-13〜15）と得点の数式の細かい境目は、画面ではなく単体テスト（src/data/words/words.test.ts と src/domain/game.acceptance.test.ts）が確かめる。
 import { expect, test, type Page } from '@playwright/test';
 
 const PLAYERS_KEY = 'unk-typing:v1:players';
