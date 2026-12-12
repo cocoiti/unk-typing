@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addResult, type GameResult, type LessonResult, medalFor, type StageRecord } from './records';
+import { addResult, type GameResult, type LessonResult, medalCounts, medalFor, type StageRecord } from './records';
 
 const BASE_TIME = Date.now();
 
@@ -115,5 +115,19 @@ describe('RECORD-14: メダルは下がらない', () => {
 
   it('同じメダルのときは、上がったとしない', () => {
     expect(addResult(play([game(10, 95, 0)]), game(20, 92, 1)).medalUp).toBe(false);
+  });
+});
+
+describe('medalCounts', () => {
+  it('ステージごとのいちばん上のメダルで、どう・ぎん・きんを数える', () => {
+    const goldThenBronze = play([game(10, 100, 0), game(10, 50, 1)]);
+    const silver = play([lesson(95)]);
+    const bronze = play([lesson(50)]);
+    expect(medalCounts([goldThenBronze, silver, bronze, undefined, play([lesson(100)])])).toEqual({ bronze: 1, silver: 1, gold: 2 });
+  });
+
+  it('記録がなければどれも 0', () => {
+    expect(medalCounts([])).toEqual({ bronze: 0, silver: 0, gold: 0 });
+    expect(medalCounts([undefined, undefined])).toEqual({ bronze: 0, silver: 0, gold: 0 });
   });
 });

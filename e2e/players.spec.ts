@@ -418,15 +418,23 @@ test.describe('ホームの 3 つのボタン', () => {
     await expectHome(page, 'たろう', 'さかな');
   });
 
-  // ゲームと「きろく」は、後続の Issue で本物の画面になるまで仮の画面。
-  for (const name of ['ことばの ゲーム', 'きろく']) {
-    test(`ホームの「${name}」は仮の画面に行き、「ホームへ」でホームにもどる`, async ({ page }) => {
-      await seedPlayers(page, [taro], 1);
-      await choice(page, 'たろう').click();
-      await page.getByRole('button', { name, exact: true }).click();
-      await expect(page.getByText('じゅんびちゅう')).toBeVisible();
-      await page.getByRole('button', { name: 'ホームへ' }).click();
-      await expectHome(page, 'たろう', 'さかな');
-    });
-  }
+  test('PLAYER-31: ホームの「きろく」は「きろく」の画面に行き、「ホームへ」でホームにもどる', async ({ page }) => {
+    await seedPlayers(page, [taro], 1);
+    await choice(page, 'たろう').click();
+    await page.getByRole('button', { name: 'きろく', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'きろく' })).toBeVisible();
+    await expect(page.getByText('じゅんびちゅう')).toHaveCount(0);
+    await page.getByRole('button', { name: 'ホームへ' }).click();
+    await expectHome(page, 'たろう', 'さかな');
+  });
+
+  // ゲームは、後続の Issue で本物の画面になるまで仮の画面。
+  test('ホームの「ことばの ゲーム」は仮の画面に行き、「ホームへ」でホームにもどる', async ({ page }) => {
+    await seedPlayers(page, [taro], 1);
+    await choice(page, 'たろう').click();
+    await page.getByRole('button', { name: 'ことばの ゲーム', exact: true }).click();
+    await expect(page.getByText('じゅんびちゅう')).toBeVisible();
+    await page.getByRole('button', { name: 'ホームへ' }).click();
+    await expectHome(page, 'たろう', 'さかな');
+  });
 });

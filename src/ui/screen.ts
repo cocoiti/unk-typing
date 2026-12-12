@@ -29,5 +29,7 @@ export type Screen =
       readonly outcome: AddOutcome<LessonResult>;
       readonly saved: boolean;
     }
+  /** 「きろく」の画面。 */
+  | { readonly name: 'records'; readonly playerId: number }
   /** 仮の画面（「じゅんびちゅう」と「ホームへ」だけ）。後続の Issue が本物の画面に置き換える。 */
-  | { readonly name: 'placeholder'; readonly playerId: number; readonly from: 'games' | 'records' };
+  | { readonly name: 'placeholder'; readonly playerId: number; readonly from: 'games' };
