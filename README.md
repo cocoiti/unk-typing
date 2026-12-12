@@ -23,6 +23,8 @@ npm run test:e2e    # 本番ビルドを vite preview で /unk-typing/ の下に
 
 ## 公開
 
+公開の URL: https://cocoiti.github.io/unk-typing/
+
 `main` への push で CI が通ると、`dist/` を GitHub Pages に公開する（`.github/workflows/ci.yml` の `deploy`）。PR では動かない。リポジトリの Pages の設定は「Source: GitHub Actions」にする。公開は人の OK のあとに有効にする。
 
 ## 絵の出典とライセンス
